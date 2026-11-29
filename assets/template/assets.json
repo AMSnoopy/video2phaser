@@ -1,0 +1,20 @@
+{
+  "images": {
+    "shape-star":   { "source": "code", "note": "src/art/shapes.js star()" },
+    "shape-circle": { "source": "code", "note": "src/art/shapes.js circle()" },
+    "shape-square": { "source": "code", "note": "src/art/shapes.js roundRect()" },
+    "particle-dot": { "source": "code", "note": "src/art/shapes.js softDot()" }
+  },
+  "audio": {
+    "voices": {},
+    "lines": {},
+    "sfx": {
+      "tap":     { "file": "assets/audio/sfx/tap.wav", "source": "template", "note": "占位音效：换成接口生成的" },
+      "correct": { "file": "assets/audio/sfx/correct.wav", "source": "template", "note": "占位音效：换成接口生成的" },
+      "wrong":   { "file": "assets/audio/sfx/wrong.wav", "source": "template", "note": "占位音效：换成接口生成的" },
+      "win":     { "file": "assets/audio/sfx/win.wav", "source": "template", "note": "占位音效：换成接口生成的" }
+    },
+    "music": {}
+  },
+  "fonts": []
+}

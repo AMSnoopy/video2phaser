@@ -1,0 +1,40 @@
+{
+  "title": { "zh-Hans": "示例：找星星", "en": "Demo: Find the Star" },
+  "languages": ["zh-Hans", "en"],
+  "defaultLanguage": "zh-Hans",
+  "voice": "none",
+  "silent": [],
+  "strings": {
+    "zh-Hans": {
+      "start": "开始",
+      "intro": "我们来玩找星星。",
+      "prompt": "找出星星，点一点它。",
+      "correct_1": "太棒了！",
+      "correct_2": "找到啦！",
+      "correct_3": "真厉害！",
+      "try_again": "再试一次，找一找星星。",
+      "help": "看，星星在这里。",
+      "level_up": "新的挑战开始啦！",
+      "finished": "全部找完啦，你真棒！",
+      "play_again": "再玩一次"
+    },
+    "en": {
+      "start": "Start",
+      "intro": "Let's find the stars.",
+      "prompt": "Find the star and tap it.",
+      "correct_1": "Great job!",
+      "correct_2": "You found it!",
+      "correct_3": "Amazing!",
+      "try_again": "Try again. Where is the star?",
+      "help": "Look, the star is here.",
+      "level_up": "A new challenge begins!",
+      "finished": "You found them all. Well done!",
+      "play_again": "Play again"
+    }
+  },
+  "levels": [
+    { "id": "demo-1", "options": 3, "moves": false },
+    { "id": "demo-2", "options": 4, "moves": false },
+    { "id": "demo-3", "options": 4, "moves": true }
+  ]
+}
