@@ -1,0 +1,297 @@
+{
+  "canonicalVersion": "1",
+  "sourceSha256": "5b41d3838182e2b33373d93603ce8ab6c389d7ebfc3626aeba9a71918b47e5b7",
+  "projection": "Canonical budget keys/default/usedBy/age-specific values only. Targets serve experience; firm-rule limits remain firm. Preserve whole cheer/count/ending.",
+  "budgets": {
+    "touch.visibleMs": {
+      "default": "100",
+      "usedBy": [
+        "PX-04"
+      ]
+    },
+    "touch.soundMs": {
+      "default": "150",
+      "usedBy": [
+        "PX-04"
+      ]
+    },
+    "snap.pullWidths": {
+      "default": "1.25 piece widths (web: 40 px)",
+      "usedBy": [
+        "PX-05"
+      ]
+    },
+    "hint.afterWrong": {
+      "default": "2",
+      "usedBy": [
+        "PX-07"
+      ]
+    },
+    "hint.afterIdleS": {
+      "default": "8",
+      "usedBy": [
+        "PX-07"
+      ],
+      "ages 3 to 4": "8"
+    },
+    "rhythm.stepMs": {
+      "default": "500 to 700",
+      "usedBy": [
+        "PX-08"
+      ],
+      "ages 3 to 4": "700 to 900"
+    },
+    "rhythm.pauseMs": {
+      "default": "400",
+      "usedBy": [
+        "PX-08"
+      ]
+    },
+    "reward.withinS": {
+      "default": "1.0",
+      "usedBy": [
+        "PX-09"
+      ]
+    },
+    "session.rounds": {
+      "default": "4 to 6",
+      "usedBy": [
+        "PX-15"
+      ]
+    },
+    "content.sessionsWithoutRepeat": {
+      "default": "5",
+      "usedBy": [
+        "L-05"
+      ]
+    },
+    "wording.maxWords": {
+      "default": "12",
+      "usedBy": [
+        "LS-03"
+      ]
+    },
+    "wording.maxChars": {
+      "default": "18",
+      "usedBy": [
+        "LS-03"
+      ]
+    },
+    "guide.idleScale": {
+      "default": "4%",
+      "usedBy": [
+        "LS-05"
+      ]
+    },
+    "guide.nodDeg": {
+      "default": "10°",
+      "usedBy": [
+        "LS-05"
+      ]
+    },
+    "size.activePieceShortSide": {
+      "default": "60%",
+      "usedBy": [
+        "LS-10"
+      ]
+    },
+    "size.countObjectPx": {
+      "default": "32",
+      "usedBy": [
+        "LS-10"
+      ]
+    },
+    "size.progressMarkPx": {
+      "default": "80",
+      "usedBy": [
+        "LS-10"
+      ]
+    },
+    "contrast.ui": {
+      "default": "3:1",
+      "usedBy": [
+        "LS-12"
+      ]
+    },
+    "contrast.adultText": {
+      "default": "4.5:1",
+      "usedBy": [
+        "LS-12"
+      ]
+    },
+    "touchTarget.px[ages 6 to 8]": {
+      "default": "64",
+      "usedBy": [
+        "EN-03"
+      ]
+    },
+    "touchTarget.gapPx[ages 6 to 8]": {
+      "default": "16",
+      "usedBy": [
+        "EN-03"
+      ]
+    },
+    "touchTarget.px[ages 3 to 5]": {
+      "default": "80",
+      "usedBy": [
+        "EN-03"
+      ]
+    },
+    "touchTarget.gapPx[ages 3 to 5]": {
+      "default": "24",
+      "usedBy": [
+        "EN-03"
+      ]
+    },
+    "safeArea.px[ages 3 to 5]": {
+      "default": "24 (32)",
+      "usedBy": [
+        "LS-11"
+      ]
+    },
+    "perf.firstEntryS": {
+      "default": "3",
+      "usedBy": [
+        "EN-09"
+      ]
+    },
+    "perf.reEntryS": {
+      "default": "2",
+      "usedBy": [
+        "EN-09"
+      ]
+    },
+    "perf.fpsFloor": {
+      "default": "30",
+      "usedBy": [
+        "EN-09"
+      ]
+    },
+    "perf.memoryGrowthMiB": {
+      "default": "20",
+      "usedBy": [
+        "EN-09"
+      ]
+    },
+    "size.storeDownloadMB": {
+      "default": "150",
+      "usedBy": [
+        "EN-09"
+      ]
+    },
+    "size.perGamePackageMB": {
+      "default": "10 (release stage)",
+      "usedBy": [
+        "EN-09"
+      ]
+    },
+    "bot.sessions": {
+      "default": "500",
+      "usedBy": [
+        "EN-10"
+      ]
+    },
+    "owner.questionWords": {
+      "default": "12",
+      "usedBy": [
+        "WW-03"
+      ]
+    },
+    "owner.optionWords": {
+      "default": "6",
+      "usedBy": [
+        "WW-03"
+      ]
+    },
+    "wait.firstTouchS": {
+      "default": "8",
+      "usedBy": [
+        "PX-08"
+      ]
+    },
+    "wait.recoveryS": {
+      "default": "2",
+      "usedBy": [
+        "PX-07"
+      ]
+    },
+    "input.actionsPerQuestion": {
+      "default": "1",
+      "usedBy": [
+        "PX-04"
+      ]
+    },
+    "reward.firstS": {
+      "default": "0.3",
+      "usedBy": [
+        "PX-09"
+      ]
+    },
+    "sync.soundMotionMs": {
+      "default": "50",
+      "usedBy": [
+        "LS-06"
+      ]
+    },
+    "rhythm.breathMs": {
+      "default": "700",
+      "usedBy": [
+        "PX-08",
+        "PX-12"
+      ],
+      "ages 3 to 4": "900"
+    },
+    "voice.talkSharePct": {
+      "default": "45",
+      "usedBy": [
+        "LS-03"
+      ],
+      "ages 3 to 4": "20"
+    },
+    "voice.longestLineS": {
+      "default": "4",
+      "usedBy": [
+        "LS-03"
+      ]
+    },
+    "pacing.newThingS": {
+      "default": "30",
+      "ages 3 to 5": "20",
+      "ages 7 to 8": "45",
+      "usedBy": [
+        "PX-08"
+      ]
+    },
+    "wait.deadTimeS": {
+      "default": "6",
+      "usedBy": [
+        "PX-07"
+      ]
+    },
+    "voice.lineChars": {
+      "default": "18",
+      "ages 3 to 4": "8",
+      "usedBy": [
+        "LS-03"
+      ]
+    },
+    "audio.music": {
+      "default": "0.4",
+      "usedBy": [
+        "LS-01"
+      ]
+    },
+    "audio.musicUnderVoice": {
+      "default": "0.15",
+      "usedBy": [
+        "LS-01"
+      ]
+    },
+    "audio.effectsUnderVoice": {
+      "default": "0.4",
+      "usedBy": [
+        "LS-01"
+      ]
+    }
+  }
+}

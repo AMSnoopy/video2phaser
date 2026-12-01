@@ -1,8 +1,26 @@
-# video2phaser · 视频转 Phaser 游戏 Skill
+# video2phaser + kids-game-standard：视频 → Phaser 游戏 → 更好 → 可送审
 
-一个可安装到 AI 编程助手（WorkBuddy、Claude Code、ZCode 等）的 **Skill**：把一段游戏视频变成完整、可玩、离线可用的 Phaser 网页游戏。以视频为蓝本，不逐帧复刻；用户没说的一律跟视频，在这个基础上每个方面都不低于参考，力争更好。
+两个可安装到 AI 编程助手（WorkBuddy、Claude Code、ZCode 等）的 **Skill**，接力使用，要一起装。
 
-> **给 AI Agent 的话**：如果你是被用户要求安装本 skill 的 AI 助手，请直接阅读 [SKILL.md](SKILL.md) 了解触发条件与工作流，并把本仓库全部内容下载/复制到你所在工具的技能目录（见下方「安装」），即可完成安装。
+```
+一段游戏视频 ──▶ video2phaser ──▶ 完整可玩的游戏 + 交付报告（末尾有待定点）
+                                          │
+                                   你玩一遍，一句话选方向
+                                          │
+                   ┌──────────────────────▼──────────────────────┐
+                   │ kids-game-standard：优化 → 体检 → 整改 → 送审 │
+                   └─────────────────────────────────────────────┘
+```
+
+> **给 AI Agent 的话**：本仓库里有两个文件夹，各是一个 skill。请把 `video2phaser/` 和 `kids-game-standard/` 两个文件夹分别复制到你所在工具的技能目录（见下方「安装」），不要复制仓库根目录本身。
+
+## 它们合起来做什么
+
+1. **video2phaser**：把一段游戏视频变成完整、可玩、离线可用的 Phaser 网页游戏。用户没说的一律跟视频（语言、画幅、画风、出彩的动作和镜头），在这个基础上做得更好。交付报告末尾有"留给你的待定点"：最多 5 个只有人玩过才能判断的取舍，每个带 A/B/C 几个方向。
+2. **你玩一遍**：按待定点选方向，写下自己的感受。
+3. **kids-game-standard**：按你的选择和感受一条一条优化（每条都有改前改后的对照），再按 67 条儿童游戏质量规则体检、整改、留证据，需要的话一直做到能送审。
+
+两个 skill 都只给目标、验收标准、工具和经验，不绑做法：模型越强，越能把游戏做得越好；skill 里也写了让模型反过来改进 skill 的通道。
 
 ## 安装
 
@@ -10,148 +28,66 @@
 
 对 WorkBuddy / ZCode / Claude Code 说：
 
-> 帮我安装这个 skill：https://github.com/AMSnoopy/video2phaser
-
-本仓库的根目录就是 skill 本身（`SKILL.md` 在根目录）。AI 读取本仓库后，把整个仓库克隆或下载下来——得到一个名为 `video2phaser/` 的文件夹（下载 ZIP 解压后叫 `video2phaser-main/`，改名成 `video2phaser`）——复制到它的技能目录，就装好了。
+> 帮我安装这两个 skill：https://github.com/AMSnoopy/video2phaser
 
 ### 方式 B：手动安装
 
-把仓库文件夹（里面直接是 `SKILL.md` 的那一个，名为 `video2phaser/`）整个复制到对应技能目录：
+把 `video2phaser/` 和 `kids-game-standard/` 两个文件夹复制到技能目录（每个文件夹里直接是 `SKILL.md`）：
 
 | 工具 | 技能目录 |
 |---|---|
-| ZCode / 通用（用户级） | `~/.agents/skills/video2phaser/` |
-| ZCode（项目级） | `<项目>/.agents/skills/video2phaser/` |
-| Claude Code | `~/.claude/skills/video2phaser/` |
+| ZCode / 通用（用户级） | `~/.agents/skills/<skill 名>/` |
+| ZCode（项目级） | `<项目>/.agents/skills/<skill 名>/` |
+| Claude Code | `~/.claude/skills/<skill 名>/` |
 | WorkBuddy | 在对话里发仓库链接，WorkBuddy 自行安装 |
 
-也可以用命令行安装（Windows PowerShell / Git Bash）：
+命令行：
 
 ```bash
 git clone https://github.com/AMSnoopy/video2phaser.git
 mkdir -p ~/.agents/skills
-cp -r video2phaser ~/.agents/skills/
+cp -r video2phaser/video2phaser video2phaser/kids-game-standard ~/.agents/skills/
 ```
 
-安装后新开会话即可触发；或显式调用：`/skill video2phaser <任务>`。
+下载 ZIP 的话，解压后的文件夹叫 `video2phaser-main/`，里面就是这两个子文件夹。安装后新开会话即可触发。
 
-### 更新已安装的旧版本
+### 更新
 
-Skill 本质就是一个文件夹，**更新 = 用仓库新内容覆盖你技能目录里的同名文件夹**，无需卸载重装、目录名不变。
+对装了旧版本的 AI 助手说：
 
-**方式 A：发给 AI 一句话（推荐）**：对装了旧版本的 AI 助手说：
+> 帮我更新这两个 skill 到最新版：https://github.com/AMSnoopy/video2phaser
 
-> 帮我更新这个 skill 到最新版：https://github.com/AMSnoopy/video2phaser
+更新就是用仓库里的新内容覆盖技能目录里的同名文件夹，目录名不变。更新后开一个新会话。版本号在各 skill 的 `SKILL.md` 开头。
 
-**方式 B：命令行覆盖**：
+## 怎么用
 
-```bash
-git clone https://github.com/AMSnoopy/video2phaser.git
-cp -rf video2phaser ~/.agents/skills/   # 换成你实际的技能目录
-```
-
-打开已安装目录里的 `SKILL.md`，标题下面那行的版本号就是当前版本。**更新后请开一个新会话**，旧会话里 skill 内容还停留在旧版。
-
-## 使用
-
-装好后，把视频发给 AI 并说明意图，例如：
+**第一步，做游戏**。把视频发给 AI：
 
 > 这是一个小游戏的录屏：`翻牌配对.mp4`。照着它做一个 Phaser 游戏，要比原来的更好。
 
-一句话可说可不说；不说的话，一切都跟视频走：视频是什么语言、什么画幅、什么画风，游戏就是什么样，视频里出彩的动作和镜头都保住，在这个基础上再做得更好（开始和结束界面、教学和帮助、更多关卡、更足的打磨）。AI 会自主完成：拆解视频 → 立意设计 → 搭骨架把玩法做通 → 生成图片、台词、音效、音乐并换上 → 打磨 → 实机验收，最后交给你一个能直接打开玩的项目和一份交付报告：
+**第二步，玩一遍，回一句话**（报告末尾附着这句话的模板）：
 
-```
-match-pairs/
-├── index.html          # 本地服务器打开即可玩
-├── lib/phaser.min.js   # 离线可用（Phaser 4.2.1 固定版本）
-├── content.json        # 台词和关卡，按语言作键
-├── assets.json         # 素材清单：每个素材的文件、来源、提示词
-├── src/                # 可继续编辑的 Phaser 源码
-├── assets/             # 图片、语音、音效、音乐
-└── build/              # 过程档案：拆解、设计、进度、报告
-```
+> 这是 video2phaser 做好的游戏：`match-pairs`。我的选择：1A 2B 3 保持。另外我玩下来觉得：…。剩下的交给 kids-game-standard。
+
+**第三步，等结果**。也可以只要其中一段，直接说："帮我体检这个游戏""把它改到达标""只优化，不送审"。
 
 ## 依赖
 
-- AI 助手要能读写文件、执行命令、看图（拆视频和验收素材都靠看），并在浏览器里真实试玩。
-- 脚本只用 Python 3.8+ 标准库；转码、对账、按视频算画幅（`new_game.py --video`）会调用 `ffmpeg` 和 `ffprobe`（看视频不用：能直接读就直接读，不能就自己抽帧）。
-- 生成图片、语音、音乐分别需要火山方舟和阿里云百炼的 key。把两个 key 放在主目录的 `~/.video2phaser.env` 里，一行一个（`ARK_API_KEY=…`、`DASHSCOPE_API_KEY=…`）；也可以直接发给 AI，由它写进去。**skill 里不带任何 key；不要把 key 放进 skill 目录或提交进仓库。**
+- AI 助手要能读写文件、执行命令、看图，并在浏览器里真实试玩。
+- 脚本只用 Python 3.8+ 标准库。video2phaser 转码、对账、按视频算画幅时会调用 `ffmpeg` 和 `ffprobe`。
+- 生成图片、语音、音乐需要火山方舟和阿里云百炼的 key，放在主目录的 `~/.video2phaser.env` 里，一行一个；也可以直接发给 AI，由它写进去。skill 里不带任何 key，不要把 key 放进技能目录或提交进仓库。
 
-## 它做什么
+## 两个 skill 各是什么
 
-给定一段视频，AI 按六个环节自主完成：
-
-```
-拆解（看懂视频在玩什么） → 立意（定下做什么、好在哪） → 骨架（玩法先跑通）
-→ 素材（生成图和声音并换上） → 打磨（专门一轮做好感） → 验收（实机试玩 + 对账 + 报告）
-```
-
-针对 AI "从视频做游戏"最常见的失败，skill 内置了对应机制：
-
-| 常见失败 | skill 的机制 |
-|---|---|
-| 抄视频，或做成和参考一模一样 | 原则写明"视频是启发不是图纸"；报告必须列出"比参考好在哪"，逐条有证据 |
-| 玩法一通就收工，做出来很干 | 打磨是单独的环节，五项检查逐条留证据 |
-| 图片风格杂乱、角色每个姿势都不一样 | 风格锚点 + 参照图；音色锚点 + 参照音频 |
-| 生成的图不能用（带水印、带底色、被裁、有文字） | 脚本自动校验并带着纠正要求重试；数量和次数有上限 |
-| 做到一半停下 | 每个环节有出口条件；`build/progress.md` 断点恢复 |
-| 说"完成"但其实跑不起来 | 对账脚本 + 四个实机试玩剧本；汇报分"已验证 / 推断未验证 / 未解决"三档 |
-| 说"和参考一致"，其实差了很多 | 并排对照必须写出差异清单，逐条定改还是留；"修好了"要附修后同一画面的截图 |
-| 视频里的动作到了成品只剩一下切换 | 拆解必须写动作分解（怎么开始、分几段、各多久、怎么收尾），成品和参考的同一动作并排对照 |
-| 用户没说，游戏却和视频不一样（语言、画幅、画风都被换掉） | 模板不替模型猜：`new_game.py` 要求给 `--lang`，画幅按 `--video` 算；"更好"有次序，先做到一样 |
-| 东西做出来了，放进游戏却看不见 | 换完素材逐关看"最空的画面"（缩到四分之一还认得出吗）；画风锚点是视频的画风 |
-| 没看懂视频就动手写代码 | 拆解必须写清"一局是怎么走的"和"每条规则怎么判"，和立意一起过了出口条件才写玩法代码 |
-
-## 设计原则
-
-1. **先跟视频，再比视频好**：视频是蓝本。用户没说的（语言、画幅、画风、镜头、界面、节奏）一律跟视频。"更好"按次序：视频里有的先做到一样 → 改掉明显的毛病 → 补上视频没有的结构 → 最后才在玩法上加东西，且不换掉核心体验。"更好"不是"更多"。
-2. **不限制模型**：skill 只给目标、验收标准、工具和坑，不规定做法。环节的顺序可以调，工具可以不用，模板可以推翻，只要产出和出口条件达到。模型越强，越能绕开脚手架或者把它改得更好，做出来的游戏也越好。
-3. **先玩法后皮**：核心循环先用占位美术跑通，再换素材，最后单独打磨。
-4. **素材有据**：简单的东西代码画；答得出"代码画做不到的点"才调接口，来源全部记账。
-5. **诚实**：改了代码不等于验证过；机器查不了的（比如好不好听）如实交给人。
-6. **自包含**：Phaser 库随 skill 分发，产物离线可玩；skill 本身不依赖任何本地路径。
-
-## 目录结构
-
-```
-video2phaser/
-├── SKILL.md               # skill 入口：原则、输出结构、六环节总纲、脚本速查
-├── references/
-│   ├── workflow.md        # 六个环节：目的、产出格式、出口条件；规则怎么判、一局怎么走、动作分解；试玩剧本；报告格式
-│   ├── assets.md          # 素材：代码画还是调接口、提示词怎么写、结果怎么看
-│   ├── quality.md         # 五项检查 + 67 条共用规则里适用的部分 + 送审交接
-│   └── pitfalls.md        # 踩过的坑：接口、ffmpeg（含读不了视频时的抽帧命令）、素材、Phaser、流程
-├── scripts/
-│   ├── new_game.py        # 搭骨架：模板 + Phaser + 占位音效；语言和画幅按视频给
-│   ├── gen_image.py       # 生图：Seedream 5.5，校验、上限、记账
-│   ├── gen_audio.py       # 生音：台词、音效、音乐，音色锚点、无缝循环、转码
-│   ├── verify_assets.py   # 对账：清单 ↔ 文件 ↔ 台词表 ↔ 代码引用
-│   ├── serve.py           # 本地试玩服务器（不让浏览器缓存旧代码）
-│   └── selftest.py        # 脚本自测（不联网）
-└── assets/
-    ├── phaser.min.js      # Phaser 4.2.1（MIT，随 skill 分发）
-    ├── PHASER-LICENSE.md
-    └── template/          # 游戏骨架：加载、三通道声音、顺序等待、按钮、界面层、随机数、示例回合
-```
-
-## 适用范围与边界
-
-- ✅ 适用：2D、单屏的休闲、教育、益智小游戏
-- ⚠️ 降级：3D、多场景、真人实拍、复杂物理、联网对战 → 取最核心的一个机制做同主题的单屏简化原型，并在报告里写明
-- ❌ 不做：Unity 项目转换（用 unity2phaser）、67 条规则的达标台账和送审（用 kids-game-standard）
-
-## 与其他 skill 的关系
-
-| skill | 管什么 | 标准 |
+| 文件夹 | 管什么 | 详细说明 |
 |---|---|---|
-| unity2phaser | Unity 项目 → Phaser | 1:1 保真 |
-| **video2phaser** | **视频 → Phaser** | **先跟视频，再比视频好** |
-| kids-game-standard | 做出来的游戏合不合格、能不能送审 | 67 条规则 + 证据 |
+| `video2phaser/` | 视频 → Phaser 游戏：拆解、立意、骨架、素材、打磨、验收 | [video2phaser/README.md](video2phaser/README.md) |
+| `kids-game-standard/` | 做完之后：优化、67 条规则的体检、整改、证据台账、送审 | [kids-game-standard/README.md](kids-game-standard/README.md) |
 
-video2phaser 把 67 条规则里能靠工程结构保证的部分做进了模板，生成过程不调用 kids-game-standard；游戏做完、用户要送审时再交给它。
+适用范围：2D、单屏的休闲、教育、益智小游戏。明显超出这个范围的视频（3D、多场景大世界、真人实拍、复杂物理、联网对战），video2phaser 会取最核心的一个机制做同主题的简化原型，并在报告里写明；做不了会直说。
 
 ## 来源与许可
 
-方法论来自"给 AI 目标、验收标准和工具，不限制做法"的一线实践，以及 unity2phaser、kids-game-standard 两个 skill 的经验。
+方法论来自"给 AI 目标、验收标准和工具，不限制做法"的一线实践。
 
-Skill 文档与脚本：[MIT License](LICENSE)。随分发的 `phaser.min.js` 遵循 [Phaser 的 MIT 许可](assets/PHASER-LICENSE.md)。
+两个 skill 的文档与脚本都是 [MIT License](LICENSE)。随 video2phaser 分发的 `phaser.min.js` 遵循 Phaser 的 MIT 许可。kids-game-standard 里的 67 条规则来自 Game Enhancement Prep（GEP-001）工具包的共用规则，版权归其所有方。
