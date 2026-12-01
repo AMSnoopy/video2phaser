@@ -2,9 +2,9 @@
 
 一个可安装到 AI 编程助手（WorkBuddy、Claude Code、ZCode 等）的 **Skill**：把一段游戏视频变成完整、可玩、离线可用的 Phaser 网页游戏。以视频为蓝本，不逐帧复刻；用户没说的一律跟视频，在这个基础上每个方面都不低于参考，力争更好。
 
-做完之后的事交给同一个仓库里的 **kids-game-standard**：你玩一遍、按待定点选好方向，它接着做优化、体检、整改、送审。
+做完之后的事交给同一个仓库里的 **phaser-enhance**：你玩一遍、按待定点选好方向，它接着做优化、体检、整改、送审。
 
-> **给 AI Agent 的话**：如果你是被用户要求安装的 AI 助手，请把本仓库里的 `video2phaser/` 和 `kids-game-standard/` 两个文件夹都复制到你所在工具的技能目录（见下方「安装」），两个 skill 要一起用。本文件夹是 video2phaser，先读 [SKILL.md](SKILL.md)。
+> **给 AI Agent 的话**：如果你是被用户要求安装的 AI 助手，请把本仓库里的 `video2phaser/` 和 `phaser-enhance/` 两个文件夹都复制到你所在工具的技能目录（见下方「安装」），两个 skill 要一起用。本文件夹是 video2phaser，先读 [SKILL.md](SKILL.md)。
 
 ## 安装
 
@@ -14,11 +14,11 @@
 
 > 帮我安装这个 skill：https://github.com/AMSnoopy/video2phaser
 
-仓库里有两个文件夹，各是一个 skill：`video2phaser/`（视频 → 游戏）和 `kids-game-standard/`（做完之后的优化、体检、整改、送审）。AI 读取仓库后，把克隆或下载下来的这两个文件夹复制到它的技能目录，就装好了（下载 ZIP 解压后文件夹叫 `video2phaser-main/`，里面的两个子文件夹原样复制）。
+仓库里有两个文件夹，各是一个 skill：`video2phaser/`（视频 → 游戏）和 `phaser-enhance/`（做完之后的优化、体检、整改、送审）。AI 读取仓库后，把克隆或下载下来的这两个文件夹复制到它的技能目录，就装好了（下载 ZIP 解压后文件夹叫 `video2phaser-main/`，里面的两个子文件夹原样复制）。
 
 ### 方式 B：手动安装
 
-把 `video2phaser/` 和 `kids-game-standard/` 两个文件夹复制到对应技能目录（每个文件夹里直接是 `SKILL.md`）：
+把 `video2phaser/` 和 `phaser-enhance/` 两个文件夹复制到对应技能目录（每个文件夹里直接是 `SKILL.md`）：
 
 | 工具 | 技能目录 |
 |---|---|
@@ -32,7 +32,7 @@
 ```bash
 git clone https://github.com/AMSnoopy/video2phaser.git
 mkdir -p ~/.agents/skills
-cp -r video2phaser/video2phaser video2phaser/kids-game-standard ~/.agents/skills/
+cp -r video2phaser/video2phaser video2phaser/phaser-enhance ~/.agents/skills/
 ```
 
 安装后新开会话即可触发；或显式调用：`/skill video2phaser <任务>`。
@@ -49,7 +49,7 @@ Skill 本质就是一个文件夹，**更新 = 用仓库新内容覆盖你技能
 
 ```bash
 git clone https://github.com/AMSnoopy/video2phaser.git
-cp -rf video2phaser/video2phaser video2phaser/kids-game-standard ~/.agents/skills/   # 换成你实际的技能目录
+cp -rf video2phaser/video2phaser video2phaser/phaser-enhance ~/.agents/skills/   # 换成你实际的技能目录
 ```
 
 打开已安装目录里的 `SKILL.md`，标题下面那行的版本号就是当前版本。**更新后请开一个新会话**，旧会话里 skill 内容还停留在旧版。
@@ -75,7 +75,7 @@ match-pairs/
 
 **报告末尾有"留给你的待定点"**：最多 5 个只有你玩过才能判断的取舍，每个带两三个方向（A/B/C）。玩一遍，回一句话：
 
-> 这是 video2phaser 做好的游戏：`match-pairs`。我的选择：1A 2B 3 保持。另外我玩下来觉得：…。剩下的交给 kids-game-standard。
+> 这是 video2phaser 做好的游戏：`match-pairs`。我的选择：1A 2B 3 保持。另外我玩下来觉得：…。剩下的交给 phaser-enhance。
 
 它会按你的选择和感受一条一条优化，再做 67 条规则的体检、整改，需要的话一直做到能送审。
 
@@ -109,7 +109,7 @@ match-pairs/
 | 做到一半停下 | 每个环节有出口条件；`build/progress.md` 断点恢复 |
 | 说"完成"但其实跑不起来 | 对账脚本 + 四个实机试玩剧本；汇报分"已验证 / 推断未验证 / 未解决"三档 |
 | 说"和参考一致"，其实差了很多 | 并排对照必须写出差异清单，逐条定改还是留；"修好了"要附修后同一画面的截图 |
-| 做完就撒手，好不好玩没人管 | 报告末尾留最多 5 个待定点（每个带方向和取舍），用户玩完一句话选方向，交给 kids-game-standard 接着优化 |
+| 做完就撒手，好不好玩没人管 | 报告末尾留最多 5 个待定点（每个带方向和取舍），用户玩完一句话选方向，交给 phaser-enhance 接着优化 |
 
 ## 设计原则
 
@@ -147,16 +147,16 @@ video2phaser/
 
 - ✅ 适用：2D、单屏的休闲、教育、益智小游戏
 - ⚠️ 降级：3D、多场景、真人实拍、复杂物理、联网对战 → 取最核心的一个机制做同主题的单屏简化原型，并在报告里写明
-- ❌ 不做：做完之后的优化、67 条规则的达标台账和送审（交给同仓库的 kids-game-standard）
+- ❌ 不做：做完之后的优化、67 条规则的达标台账和送审（交给同仓库的 phaser-enhance）
 
 ## 两个 skill 的接力
 
 | skill | 管什么 | 标准 |
 |---|---|---|
 | **video2phaser** | **视频 → Phaser 游戏** | **先跟视频，再比视频好** |
-| kids-game-standard | 做完之后：按试玩意见优化、体检、整改、送审 | 优化手册 + 67 条规则 + 证据 |
+| phaser-enhance | 做完之后：按试玩意见优化、体检、整改、送审 | 优化手册 + 67 条规则 + 证据 |
 
-video2phaser 把 67 条规则里能靠工程结构保证的部分做进了模板，生成过程不调用 kids-game-standard；交付时留下待定点，用户玩过、选好方向之后再交给它。
+video2phaser 把 67 条规则里能靠工程结构保证的部分做进了模板，生成过程不调用 phaser-enhance；交付时留下待定点，用户玩过、选好方向之后再交给它。
 
 ## 来源与许可
 

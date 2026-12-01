@@ -6,7 +6,7 @@ GEP（Game Enhancement & Integration Prep，编号 GEP-001，v0.1.0-local）是�
 
 | 工具里看到的 | 来自 |
 |---|---|
-| 路线 | 有 `Assets/` 和 `ProjectSettings/` 两个目录就是 Unity 项目；否则 `game.json` 的 `engine` 是 Phaser、或 `schema` 是 `creator-game-profile/1`，就是 Phaser 游戏；再否则显示“无法识别” |
+| 路线 | `game.json` 的 `engine` 是 Phaser、或 `schema` 是 `creator-game-profile/1`，就是 Phaser 游戏；再否则显示“无法识别” |
 | 游戏名 | `game.json` 的 `name`，按界面语言取 |
 | 关卡下拉框 | `game.json` 的 `levels`（没有则读 `content.json` 的 `levels`）：`id`、`name`、`ages` |
 | 建议年龄 | 依次找：各关的 `ages` → `game.json` 的 `ages` → `content.json` 的 `intendedAges` |

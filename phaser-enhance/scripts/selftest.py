@@ -19,7 +19,7 @@ sys.dont_write_bytecode = True   # keep the skill folder free of __pycache__
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import standard_tool as tool  # noqa: E402
 
-WORK = Path(tempfile.mkdtemp(prefix="kids-game-standard-selftest-"))
+WORK = Path(tempfile.mkdtemp(prefix="phaser-enhance-selftest-"))
 results = []
 
 
@@ -121,11 +121,11 @@ expect("audit: every blocker kind", audit_of(messy), 1,
         "引用的本地文件不存在，游戏无法启动：src/main.js:1 ./gone.js", "缺 materials.json", "没有许可文件",
         "结论：先解决导入障碍，再补齐缺口"])
 
-unity = WORK / "MyUnity"
-put(unity, "Assets/a.txt")
-put(unity, "ProjectSettings/a.txt")
-expect("audit: Unity project is recognised", audit_of(unity), 1, ["这是 Unity 项目", "路线 Unity 项目"],
-       has_not=["缺 game.json"])
+raw = WORK / "MyRawProject"
+put(raw, "Assets/a.txt")
+put(raw, "ProjectSettings/a.txt")
+expect("audit: raw project folder is recognised as not a finished game", audit_of(raw), 1,
+       ["项目源文件", "路线 项目源文件"], has_not=["缺 game.json"])
 put(plain, "game.json", "{oops")
 expect("audit: broken game.json is reported once", audit_of(plain), 1,
        ["game.json 不是合法 JSON，工具会把游戏显示成错误状态"], has_not=["game.json 是空的", "缺 game.json"])

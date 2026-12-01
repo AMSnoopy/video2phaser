@@ -252,8 +252,8 @@ def audit(args):
     strings = content.get("strings") if isinstance(content, dict) else None
     levels = content.get("levels") if isinstance(content, dict) else None
     if (root / "Assets").is_dir() and (root / "ProjectSettings").is_dir():
-        route = "Unity 项目（未转换）"
-        notes.append("这是 Unity 项目：工具按“Unity 转换”处理，它不是转换好的游戏")
+        route = "项目源文件（不是做好的游戏）"
+        notes.append("这个目录是没做好的项目源文件（有 Assets/ 和 ProjectSettings/），不是能导入的 Phaser 游戏")
     elif problem is not None:
         route = "无法识别"  # the problem itself is already reported above
     elif not isinstance(game, dict):

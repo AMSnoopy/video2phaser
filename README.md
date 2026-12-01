@@ -1,4 +1,4 @@
-# video2phaser + kids-game-standard：视频 → Phaser 游戏 → 更好 → 可送审
+# video2phaser + phaser-enhance：视频 → Phaser 游戏 → 更好 → 可送审
 
 两个可安装到 AI 编程助手（WorkBuddy、Claude Code、ZCode 等）的 **Skill**，接力使用，要一起装。
 
@@ -8,17 +8,17 @@
                                    你玩一遍，一句话选方向
                                           │
                    ┌──────────────────────▼──────────────────────┐
-                   │ kids-game-standard：优化 → 体检 → 整改 → 送审 │
+                   │ phaser-enhance：优化 → 体检 → 整改 → 送审 │
                    └─────────────────────────────────────────────┘
 ```
 
-> **给 AI Agent 的话**：本仓库里有两个文件夹，各是一个 skill。请把 `video2phaser/` 和 `kids-game-standard/` 两个文件夹分别复制到你所在工具的技能目录（见下方「安装」），不要复制仓库根目录本身。
+> **给 AI Agent 的话**：本仓库里有两个文件夹，各是一个 skill。请把 `video2phaser/` 和 `phaser-enhance/` 两个文件夹分别复制到你所在工具的技能目录（见下方「安装」），不要复制仓库根目录本身。
 
 ## 它们合起来做什么
 
 1. **video2phaser**：把一段游戏视频变成完整、可玩、离线可用的 Phaser 网页游戏。用户没说的一律跟视频（语言、画幅、画风、出彩的动作和镜头），在这个基础上做得更好。交付报告末尾有"留给你的待定点"：最多 5 个只有人玩过才能判断的取舍，每个带 A/B/C 几个方向。
 2. **你玩一遍**：按待定点选方向，写下自己的感受。
-3. **kids-game-standard**：按你的选择和感受一条一条优化（每条都有改前改后的对照），再按 67 条儿童游戏质量规则体检、整改、留证据，需要的话一直做到能送审。
+3. **phaser-enhance**：按你的选择和感受一条一条优化（每条都有改前改后的对照），再按 67 条儿童游戏质量规则体检、整改、留证据，需要的话一直做到能送审。
 
 两个 skill 都只给目标、验收标准、工具和经验，不绑做法：模型越强，越能把游戏做得越好；skill 里也写了让模型反过来改进 skill 的通道。
 
@@ -32,7 +32,7 @@
 
 ### 方式 B：手动安装
 
-把 `video2phaser/` 和 `kids-game-standard/` 两个文件夹复制到技能目录（每个文件夹里直接是 `SKILL.md`）：
+把 `video2phaser/` 和 `phaser-enhance/` 两个文件夹复制到技能目录（每个文件夹里直接是 `SKILL.md`）：
 
 | 工具 | 技能目录 |
 |---|---|
@@ -46,7 +46,7 @@
 ```bash
 git clone https://github.com/AMSnoopy/video2phaser.git
 mkdir -p ~/.agents/skills
-cp -r video2phaser/video2phaser video2phaser/kids-game-standard ~/.agents/skills/
+cp -r video2phaser/video2phaser video2phaser/phaser-enhance ~/.agents/skills/
 ```
 
 下载 ZIP 的话，解压后的文件夹叫 `video2phaser-main/`，里面就是这两个子文件夹。安装后新开会话即可触发。
@@ -67,7 +67,7 @@ cp -r video2phaser/video2phaser video2phaser/kids-game-standard ~/.agents/skills
 
 **第二步，玩一遍，回一句话**（报告末尾附着这句话的模板）：
 
-> 这是 video2phaser 做好的游戏：`match-pairs`。我的选择：1A 2B 3 保持。另外我玩下来觉得：…。剩下的交给 kids-game-standard。
+> 这是 video2phaser 做好的游戏：`match-pairs`。我的选择：1A 2B 3 保持。另外我玩下来觉得：…。剩下的交给 phaser-enhance。
 
 **第三步，等结果**。也可以只要其中一段，直接说："帮我体检这个游戏""把它改到达标""只优化，不送审"。
 
@@ -82,7 +82,7 @@ cp -r video2phaser/video2phaser video2phaser/kids-game-standard ~/.agents/skills
 | 文件夹 | 管什么 | 详细说明 |
 |---|---|---|
 | `video2phaser/` | 视频 → Phaser 游戏：拆解、立意、骨架、素材、打磨、验收 | [video2phaser/README.md](video2phaser/README.md) |
-| `kids-game-standard/` | 做完之后：优化、67 条规则的体检、整改、证据台账、送审 | [kids-game-standard/README.md](kids-game-standard/README.md) |
+| `phaser-enhance/` | 做完之后：优化、67 条规则的体检、整改、证据台账、送审 | [phaser-enhance/README.md](phaser-enhance/README.md) |
 
 适用范围：2D、单屏的休闲、教育、益智小游戏。明显超出这个范围的视频（3D、多场景大世界、真人实拍、复杂物理、联网对战），video2phaser 会取最核心的一个机制做同主题的简化原型，并在报告里写明；做不了会直说。
 
@@ -90,4 +90,4 @@ cp -r video2phaser/video2phaser video2phaser/kids-game-standard ~/.agents/skills
 
 方法论来自"给 AI 目标、验收标准和工具，不限制做法"的一线实践。
 
-两个 skill 的文档与脚本都是 [MIT License](LICENSE)。随 video2phaser 分发的 `phaser.min.js` 遵循 Phaser 的 MIT 许可。kids-game-standard 里的 67 条规则来自 Game Enhancement Prep（GEP-001）工具包的共用规则，版权归其所有方。
+两个 skill 的文档与脚本都是 [MIT License](LICENSE)。随 video2phaser 分发的 `phaser.min.js` 遵循 Phaser 的 MIT 许可。phaser-enhance 里的 67 条规则来自 Game Enhancement Prep（GEP-001）工具包的共用规则，版权归其所有方。
