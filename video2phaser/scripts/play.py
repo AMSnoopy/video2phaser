@@ -24,6 +24,8 @@
 加载失败、访问了外部地址、画面上有黑块，或者没等到该等的东西；2 是工具或环境的问题（找不到浏览器、游戏没起来）。
 每截一张图都顺手查一遍：画面上有没有东西用了不存在的贴图（框架不报错，只显示成黑块，彩纸、星星这类最容易中）。
 有就当场打一行 ⚠，记进结果的 missingTextures，这一次算没通过。
+list 和 tapObj 还会量每样能点的东西：看得见的那一块里有多少点得中。正中间点不中的当场打一行 ⚠，记进结果的 hitMismatches
+（tapObj 自己会换一个点得中的角落去点，步骤表照样通过——不报出来的话，这种"人点了没反应"的问题看不出来）。
 证据不覆盖：同名的截图、连拍再跑一次会自动加 -2、-3（改前改后的对照就是这么留下的）；上一次的结果挪成 play-result-N.json
 （N 越大越新），play-result.json 永远是最近这一次。
 跑满 --max-run 秒（默认 900）会自己停下，不会一直挂着。
@@ -48,7 +50,8 @@
   {"drag": {"from": [200, 300], "to": [500, 300], "ms": 400}}
                                                   按住拖过去再松手（设计坐标）。拖一样东西：{"dragObj": {"scene": "Play", "find": "…", "to": [x, y], "ms": 400}}
   {"list": "Play"}                               列出这个场景里看得见的东西：能不能点、多大、在哪、写了什么字；
-                                                  文字和能点的东西伸出了画面、文字离边不到 24 像素，会标 ⚠
+                                                  文字和能点的东西伸出了画面、文字离边不到 24 像素，会标 ⚠；
+                                                  能点的东西正中间点不中、或者一大块点不中（点击区和画面对不上），也会标 ⚠
   {"react": "Start"}                             把这个场景里能点的东西挨个点一遍，报每一下：游戏收没收下、多久它那块画面变了、多久响了。
                                                   跳过几样、每样之间等多久：{"react": {"scene": "Start", "skip": ["返回"], "ms": 700}}
   {"sounds": true}                               现在正在响的声音（键、是不是循环、已经播了多久）
@@ -414,6 +417,24 @@ PAGE_JS = r"""
     }
   };
 
+  // 点击区和画面对不对得上：在它看得见的那块（包围盒）里 5×5 取 25 个点，拿 Phaser 自己的命中测试数几个点得中；正中间那点单独记。
+  // 旋转着的东西包围盒不准，不看。实测过的失手：一张 512 的贴图缩到 0.4，点击区写成贴图像素的 (0,0,220,240)，换贴图后原点又被重置，
+  // 整只角色只剩左上角 16% 点得中、正中间点了没反应；点它的步骤表却一直"通过"——locate 会自己找一个点得中的角落去点。
+  // 所以 list 和 tapObj 都查这一条，对不上就报出来。
+  P.hitCover = function (o, s) {
+    var g = G();
+    if (!g || !o || !o.input || !o.input.enabled || !o.input.hitArea || o.angle || o.rotation) return null;
+    if (o.visible === false || o.active === false || (o.alpha !== undefined && o.alpha <= 0.01)) return null;
+    var w = null;
+    try { w = P.where(o, s, 1); } catch (e) { return null; }
+    if (!w || !(w.box.w >= 2 && w.box.h >= 2)) return null;
+    var cam = s.cameras.main;
+    var hit = function (x, y) { try { return g.input.hitTest({ x: x, y: y }, [o], cam).length > 0; } catch (e) { return false; } };
+    var n = 0;
+    for (var j = 1; j <= 5; j++) for (var i = 1; i <= 5; i++) if (hit(w.box.x + w.box.w * i / 6, w.box.y + w.box.h * j / 6)) n++;
+    return { center: hit(w.cx, w.cy), cover: n * 4, what: o.type + (o.texture && o.texture.key ? '「' + o.texture.key + '」' : (o.name ? '「' + o.name + '」' : '')) };
+  };
+
   // 看画面变没变：把画布上的一块画到一个很小的离屏画布上再读像素。直接读显卡的渲染结果会把帧率拖慢，
   // 量出来的延迟就不准了；这样做每帧只多一两毫秒。
   var scratch = document.createElement('canvas');
@@ -538,6 +559,7 @@ class Session(object):
         self.checks, self.log, self.shots, self.unreactive = [], [], [], []
         self.errors, self.failed, self.hosts, self.dialogs = {}, {}, {}, []
         self.missing = {}                                        # 用了不存在的贴图的东西 → 第一次看到它的是第几步
+        self.mismatch = {}                                       # 点击区和画面对不上的东西 → {"step": 第几步, "problem": 怎么对不上}
         self.n = 0
         self.stopped = False
         self.rec_frames, self.rec_data = None, None
@@ -728,7 +750,25 @@ class Session(object):
             raise CDPError("点不了 %s：%s" % (label or "这样东西", loc.get("why")))
         p = self.run("__play.toCss(%r, %r)" % (loc["cx"], loc["cy"]))
         detail = self.tap_css(p["x"], p["y"], hold=spec.get("hold", 60), label=label, obj_js="obj", paused_scene=scene if loc.get("paused") else None)
+        cover = self.run("__play.hitCover(window.__lastObj, __play.scene(%s))" % json.dumps(scene))
+        if cover:
+            self.note_mismatch(cover)
         return "设计坐标 (%d, %d)%s；%s" % (round(loc["design"][0]), round(loc["design"][1]), "，上面盖着别的东西" if loc.get("covered") else "", detail)
+
+    def note_mismatch(self, cover, announce=True):
+        """能点的东西，点击区和画面对不上（正中间点不中，或者一大块点不中）：记进结果，报一次。
+        cover 是 __play.hitCover 的结果。对得上、或者没法量（旋转着的东西）就不说话。"""
+        problem = hit_problem(cover)
+        if not problem or cover["what"] in self.mismatch:
+            return
+        self.mismatch[cover["what"]] = {"step": self.n, "problem": problem}
+        if announce:
+            self.say_mismatch(cover, problem)
+
+    def say_mismatch(self, cover, problem=None):
+        self.say("    ⚠ %s，%s：点击区和画面对不上。多半是点击区按贴图像素写了、没乘缩放，或者换过贴图"
+                 "（setTexture 会把原点重置成新贴图的一半，点击区整个挪到左上角）。正中间点不中的东西，人也会点不中"
+                 % (cover["what"], problem or hit_problem(cover)))
 
     def fail_and_stop(self, text):
         self.stopped = True
@@ -845,6 +885,18 @@ def do_step(S, num, kind, st):
 
 
 SAFE = 24      # 四周的安全边距（LS-11）
+COVER_MIN = 50  # 能点的东西：看得见的那一块里，点得中的至少要有一半
+
+
+def hit_problem(cover):
+    """点击区和画面对不上的说法；对得上（或者没量）返回空串。cover 是 __play.hitCover 的结果。"""
+    if not cover:
+        return ""
+    if not cover.get("center"):
+        return "正中间点不中，整块画面里点得中的只有 %d%%" % cover.get("cover", 0)
+    if cover.get("cover", 100) < COVER_MIN:
+        return "整块画面里点得中的只有 %d%%" % cover["cover"]
+    return ""
 
 
 def edge_flag(d, width, height):
@@ -865,15 +917,26 @@ def do_list(S, num, key):
         raise CDPError(rows.get("why", "列不出来"))
     width, height = S.run("[__play.design.width, __play.design.height]")
     S.say(num + "%s 里看得见的东西（编号、能不能点、种类、设计坐标 x y 宽 高、字）：" % key)
+    bad = {}
+    if any(d["interactive"] for d in rows):
+        # 能点的东西挨个量一遍：点击区和画面对不对得上（正中间点不中的，人也会点不中）
+        found = S.run("(function () { var s = __play.scene(%s); return (%s).filter(function (d) { return d.interactive; })"
+                      ".map(function (d) { var c = __play.hitCover(__play.reg[d.ref], s); return c && (!c.center || c.cover < %d) ? [d.ref, c] : null; })"
+                      ".filter(Boolean); })()" % (json.dumps(key), json.dumps(rows), COVER_MIN))
+        for ref, c in (found if isinstance(found, list) else []):
+            bad[ref] = c
     flagged = 0
     for d in rows:
-        flag = edge_flag(d, width, height)
+        flag = edge_flag(d, width, height) + ("  ⚠ " + hit_problem(bad[d["ref"]]) if d["ref"] in bad else "")
         flagged += 1 if flag else 0
         S.say("    #%-3d %s %-9s %-26s %s%s%s%s" % (
             d["ref"], "可点" if d["interactive"] else "  —", d["type"], d["design"],
             "'%s'" % d["text"] if d.get("text") else "", ("  data " + d["data"]) if d.get("data") else "", "  占了大半屏" if d["full"] else "", flag))
+    for c in bad.values():
+        S.note_mismatch(c, announce=False)
+        S.say_mismatch(c)
     if flagged:
-        S.say("    有 %d 样贴边或者伸出了画面：文字和要操作的东西，四周留 %d 像素。挪过位置的东西，看一眼它挪到的地方。" % (flagged, SAFE))
+        S.say("    有 %d 样贴边、伸出了画面，或者点击区对不上：文字和要操作的东西，四周留 %d 像素。挪过位置的东西，看一眼它挪到的地方。" % (flagged, SAFE))
 
 
 def check_textures(S):
@@ -1016,8 +1079,9 @@ def read_job(path):
 
 def job_summary(S):
     """会话模式里每跑完一份步骤表，前台看到的一行小结（整次的总结果在会话收摊时才写）。"""
-    return "到这一份为止：检查 %d/%d 通过；没反应的点击 %d 次；页面报错 %d 条；用了不存在的贴图 %d 处" % (
+    text = "到这一份为止：检查 %d/%d 通过；没反应的点击 %d 次；页面报错 %d 条；用了不存在的贴图 %d 处" % (
         sum(1 for c in S.checks if c["ok"]), len(S.checks), len(S.unreactive), len(S.errors), len(S.missing))
+    return text + ("；点击区和画面对不上 %d 处" % len(S.mismatch) if S.mismatch else "")
 
 
 def finish_job(folder, n, lines, code):
@@ -1305,6 +1369,9 @@ def main():
             print("    弹窗：" + d)
         if S.missing:
             print("    ⚠ 用了不存在的贴图（画面上是黑块）：%s" % "；".join(list(S.missing)[:4]))
+        if S.mismatch:
+            print("    ⚠ 点击区和画面对不上 %d 处：%s" % (len(S.mismatch), "；".join(
+                "%s（第 %d 步：%s）" % (k, v["step"], v["problem"]) for k, v in list(S.mismatch.items())[:4])))
         if errors or failed or S.dialogs or ext or S.stopped or S.missing or any(not c["ok"] for c in S.checks):
             code = 1
         target = out / "play-result.json"
@@ -1317,7 +1384,8 @@ def main():
             kept = "；上一次的留成了 play-result-%d.json" % n
         target.write_text(json.dumps({
             "ok": code == 0, "checks": S.checks, "errors": errors, "failedRequests": failed, "dialogs": S.dialogs,
-            "externalHosts": ext, "unreactive": S.unreactive, "missingTextures": S.missing, "shots": S.shots, "log": S.log,
+            "externalHosts": ext, "unreactive": S.unreactive, "missingTextures": S.missing, "hitMismatches": S.mismatch,
+            "shots": S.shots, "log": S.log,
         }, ensure_ascii=False, indent=1), encoding="utf-8")
         print("结果写在 %s%s" % (target, kept))
     sys.exit(code)

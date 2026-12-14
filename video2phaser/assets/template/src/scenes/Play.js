@@ -89,6 +89,9 @@ export class Play extends Phaser.Scene {
       this.add.image(p.x, p.y, textures[i]).setAlpha(0));
     // 一摆出来就登记成可点的。Phaser 的登记要到下一帧才生效：等动画播完、宣布"可以点了"再登记，
     // 帧率一低，最快的那一下会落空（点了没反应）。什么时候真的收，由下面的 busy 把门（onTap 开头）。
+    // 这里 setInteractive() 不带参数：点击区就是整张贴图，正中间一定点得中。要固定大小的点击区（比图大一点，手指好点），
+    // 用 core/ui.js 的 centeredHit(item, 宽, 高)；别写 setSize + new Phaser.Geom.Rectangle(0, 0, 宽, 高)——那是贴图像素，
+    // 原点又跟着贴图走，换了贴图点击区就跑到左上角（pitfalls 第 76 条）。验收时每个场景跑一次 play.py 的 list，带 ⚠ 的修掉。
     this.items.forEach((item, i) => {
       item.setData('answer', i === answer);
       item.setInteractive();

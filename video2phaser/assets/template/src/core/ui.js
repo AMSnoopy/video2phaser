@@ -33,6 +33,20 @@ export function designCamera(scene) {
   return cam;
 }
 
+// 图片的点击区：以图片中心为原点，宽高按"显示出来的像素"给（设计分辨率里的像素，跟着图片的缩放走）。
+// 别写 setSize(w, h) + setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h))：
+// 那个矩形是按贴图像素量的，没乘缩放（512 的贴图缩到 0.4，写 220 实际只有 88 像素宽），原点又是贴图的左上角。
+// 一换贴图，尺寸和原点就被重置成新贴图的一半（setTexture / setFrame 都会），矩形整个挪到左上角：
+// 看得见一大块，点得中的只剩一小块，正中间点了没反应。
+// 要点击区比图片大（手指好点），把宽高写大一点；和别的可点的东西叠着，叠住的那块归层数高的。
+export function centeredHit(img, width, height) {
+  const rect = new Phaser.Geom.Rectangle(-width / 2, -height / 2, width, height);
+  // lx、ly 是贴图像素，从贴图左上角量起：减去原点就是离中心的距离，再乘缩放换成显示出来的像素
+  const inside = (r, lx, ly, o) => r.contains((lx - o.displayOriginX) * o.scaleX, (ly - o.displayOriginY) * o.scaleY);
+  img.setInteractive(rect, inside);
+  return img;
+}
+
 const INK = 0x1b2a4a;
 
 // 文字都按渲染倍率出图（setResolution）：小字才不糊。自己 add.text 的也要加。

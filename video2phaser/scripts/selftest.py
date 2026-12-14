@@ -490,6 +490,19 @@ if browser:
         expect("play：画面上有东西用了不存在的贴图（黑块）——截图时报 ⚠、记进结果、这一次算没通过",
                bad.returncode == 1 and "用了不存在的贴图" in text3 and any("Image" in k for k in latest3.get("missingTextures") or {}),
                (text3[-700:], latest3.get("missingTextures")))
+        # 点击区和画面对不上：一张 400 的贴图缩到 0.5，点击区却按贴图像素的左上角 100×100 写（换过贴图的游戏里就是这么个样子）
+        off = run_play([json.dumps([
+            {"eval": "var s = __play.scene('Start'); var t = s.textures.createCanvas('selftest-wide', 400, 400); t.context.fillStyle = '#ff8800';"
+                     " t.context.fillRect(0, 0, 400, 400); t.refresh(); var img = s.add.image(500, 300, 'selftest-wide').setScale(0.5);"
+                     " img.setInteractive(new Phaser.Geom.Rectangle(0, 0, 100, 100), Phaser.Geom.Rectangle.Contains); window.__selftestImg = img; '加了'"},
+            {"list": "Start"},
+            {"tapObj": {"scene": "Start", "find": "window.__selftestImg"}},
+            {"shot": "点击区对不上"}])])
+        text4 = off.stdout.decode("utf-8", "replace")
+        latest4 = json.loads((out / "play-result.json").read_text(encoding="utf-8")) if (out / "play-result.json").is_file() else {}
+        expect("play：点击区和画面对不上（正中间点不中、只点得中一小块）——list 标 ⚠、tapObj 报 ⚠、记进结果的 hitMismatches",
+               off.returncode == 0 and text4.count("正中间点不中") >= 2 and any("Image" in k for k in latest4.get("hitMismatches") or {}),
+               (text4[-1200:], latest4.get("hitMismatches")))
         sess = WORK / "session"
 
         def run_session(*extra):

@@ -105,9 +105,11 @@ def result_line(path, where=""):
     thin = ""
     if not checks and not data.get("shots"):
         thin = "  ← 没写检查、也没截图：只有一段日志，撑不起一条已验证"
-    return "   %s%s（%s）  %s · 检查 %d/%d · 报错 %d · 没反应的点击 %d%s" % (
+    hits = data.get("hitMismatches") or {}
+    return "   %s%s（%s）  %s · 检查 %d/%d · 报错 %d · 没反应的点击 %d%s%s" % (
         where, path.name, when, "通过" if data.get("ok") else "没通过", sum(1 for c in checks if c.get("ok")), len(checks),
-        len(data.get("errors") or []), len(data.get("unreactive") or []), thin)
+        len(data.get("errors") or []), len(data.get("unreactive") or []),
+        " · ⚠ 点击区和画面对不上 %d 处（没修）" % len(hits) if hits else "", thin)
 
 
 def build_report(project):
