@@ -4,7 +4,7 @@
 
 做完之后的事交给同一个仓库里的 **phaser-enhance**：你玩一遍、按待定点选好方向，它接着做优化、体检、整改、送审。
 
-> **给 AI Agent 的话**：如果你是被用户要求安装的 AI 助手，请把本仓库里的 `video2phaser/` 和 `phaser-enhance/` 两个文件夹都复制到你所在工具的技能目录（见下方「安装」），两个 skill 要一起用。本文件夹是 video2phaser，先读 [SKILL.md](SKILL.md)。
+> **给 AI Agent 的话**：如果你是被用户要求安装的 AI 助手，请把本仓库里的 `video2phaser/`、`video2phaser-remix/` 和 `phaser-enhance/` 三个文件夹都复制到你所在工具的技能目录（见下方「安装」），几个 skill 要一起用。本文件夹是 video2phaser，先读 [SKILL.md](SKILL.md)。
 
 ## 安装
 
@@ -12,13 +12,13 @@
 
 对 WorkBuddy / ZCode / Claude Code 说：
 
-> 帮我安装这个 skill：https://github.com/AMSnoopy/video2phaser
+> 帮我安装这几个 skill：https://github.com/AMSnoopy/video2phaser
 
-仓库里有两个文件夹，各是一个 skill：`video2phaser/`（视频 → 游戏）和 `phaser-enhance/`（做完之后的优化、体检、整改、送审）。AI 读取仓库后，把克隆或下载下来的这两个文件夹复制到它的技能目录，就装好了（下载 ZIP 解压后文件夹叫 `video2phaser-main/`，里面的两个子文件夹原样复制）。
+仓库里有三个文件夹，各是一个 skill：`video2phaser/`（视频 → 游戏，复刻）、`video2phaser-remix/`（视频 → 全新的游戏，改编）和 `phaser-enhance/`（做完之后的优化、体检、整改、送审）。AI 读取仓库后，把克隆或下载下来的这三个文件夹复制到它的技能目录，就装好了（下载 ZIP 解压后文件夹叫 `video2phaser-main/`，里面的三个子文件夹原样复制）。
 
 ### 方式 B：手动安装
 
-把 `video2phaser/` 和 `phaser-enhance/` 两个文件夹复制到对应技能目录（每个文件夹里直接是 `SKILL.md`）：
+把 `video2phaser/`、`video2phaser-remix/` 和 `phaser-enhance/` 三个文件夹复制到对应技能目录（每个文件夹里直接是 `SKILL.md`）：
 
 | 工具 | 技能目录 |
 |---|---|
@@ -32,7 +32,7 @@
 ```bash
 git clone https://github.com/AMSnoopy/video2phaser.git
 mkdir -p ~/.agents/skills
-cp -r video2phaser/video2phaser video2phaser/phaser-enhance ~/.agents/skills/
+cp -r video2phaser/video2phaser video2phaser/video2phaser-remix video2phaser/phaser-enhance ~/.agents/skills/
 ```
 
 安装后新开会话即可触发；或显式调用：`/skill video2phaser <任务>`。
@@ -49,7 +49,7 @@ Skill 本质就是一个文件夹，**更新 = 用仓库新内容覆盖你技能
 
 ```bash
 git clone https://github.com/AMSnoopy/video2phaser.git
-cp -rf video2phaser/video2phaser video2phaser/phaser-enhance ~/.agents/skills/   # 换成你实际的技能目录
+cp -rf video2phaser/video2phaser video2phaser/video2phaser-remix video2phaser/phaser-enhance ~/.agents/skills/   # 换成你实际的技能目录
 ```
 
 打开已安装目录里的 `SKILL.md`，标题下面那行的版本号就是当前版本。**更新后请开一个新会话**，旧会话里 skill 内容还停留在旧版。
@@ -81,7 +81,7 @@ match-pairs/
 
 ## 依赖
 
-- AI 助手要能读写文件、执行命令、看图（拆视频和验收素材都靠看），并在浏览器里真实试玩。
+- AI 助手要能读写文件、执行命令、看图（拆视频和验收素材都靠看；抽帧用 `scripts/frames.py`，拼好的图每一格是第几秒它打出来），并在浏览器里真实试玩。宿主不能开浏览器的，`scripts/play.py` 能用本机的 Chrome 或 Edge 起无头浏览器代劳（真实点击、截图、连拍、量反馈延迟）。
 - 脚本只用 Python 3.8+ 标准库；转码、对账、按视频算画幅（`new_game.py --video`）会调用 `ffmpeg` 和 `ffprobe`（看视频不用：能直接读就直接读，不能就自己抽帧）。
 - 生成图片、语音、音乐分别需要火山方舟和阿里云百炼的 key。把两个 key 放在主目录的 `~/.video2phaser.env` 里，一行一个（`ARK_API_KEY=…`、`DASHSCOPE_API_KEY=…`）；也可以直接发给 AI，由它写进去。**skill 里不带任何 key；不要把 key 放进 skill 目录或提交进仓库。**
 
@@ -99,15 +99,17 @@ match-pairs/
 | 常见失败 | skill 的机制 |
 |---|---|
 | 视频是英文、宽屏、扁平风，游戏却做成了中文、16:9、厚涂 | 用户没说的一律跟视频；模板不替模型猜（`--lang` 必填，画幅按 `--video` 算）；和视频不一样的地方报告里逐条写理由 |
-| 没看懂视频就动手写代码 | 拆解必须写清"一局是怎么走的"和"每条规则怎么判"，和立意一起过了出口条件才写玩法代码 |
+| 没看懂视频就动手写代码 | 拆解必须写清"一局是怎么走的"和"每条规则怎么判"，和立意一起过了出口条件才写玩法代码；看视频分两遍——先按固定间隔过全貌，再把对不上的地方密集抽帧看——半秒钟的事件漏不掉，写"没有出现过"要有看过的依据；抽帧用 `frames.py`，每一格是第几秒它打出来 |
 | 视频里最出彩的动作或镜头丢了 | 拆解列"最出彩的地方"，立意进"保住清单"，打磨逐条对照 |
 | 视频里的动作到了成品只剩一下切换 | 拆解必须写动作分解（怎么开始、分几段、各多久、怎么收尾），成品和参考的同一动作并排对照 |
 | 玩法一通就收工，做出来很干 | 打磨是单独的环节，五项检查逐条留证据 |
 | 图片风格杂乱、角色每个姿势都不一样 | 画风锚点是视频的画风；风格锚点 + 参照图；音色锚点 + 参照音频 |
 | 东西做出来了，放进游戏却看不见 | 换完素材逐关看"最空的画面"（缩到四分之一还认得出吗） |
 | 生成的图不能用（带水印、带底色、被裁、有文字） | 脚本自动校验并带着纠正要求重试；数量和次数有上限 |
-| 做到一半停下 | 每个环节有出口条件；`build/progress.md` 断点恢复 |
-| 说"完成"但其实跑不起来 | 对账脚本 + 四个实机试玩剧本；汇报分"已验证 / 推断未验证 / 未解决"三档 |
+| 做到一半停下；报告引用的证据是改代码之前留下的 | 每个环节有出口条件；`build/progress.md` 断点恢复（进一个环节就记、做完一大块就更新，恢复时再对照文件核实）；`check_build.py` 把进度表、磁盘、证据三方对一遍 |
+| 做游戏的人自己试什么都顺，第一次打开的大人却不知道该点哪 | 上手五条（说清目标、轮到你要看得出来、语音都配画面、交答案的地方像按钮、不用等着猜）；交付前必做"静音冷启动"：不知情的试玩员关掉声音、只看截图和点击，玩过第 1 轮 |
+| 庆祝的彩纸飘出来是黑方块，页面报错却是 0 条 | `play.py` 每截一张图都查一遍：画面上有没有东西用了不存在的贴图 |
+| 说"完成"但其实跑不起来 | 对账脚本 + 四个实机试玩剧本 + 无头浏览器试玩工具（`play.py`：真实点击、截图、连拍，每点一下量"多久画面变了、多久响了"）；汇报分"已验证 / 推断未验证 / 未解决"三档 |
 | 说"和参考一致"，其实差了很多 | 并排对照必须写出差异清单，逐条定改还是留；"修好了"要附修后同一画面的截图 |
 | 做完就撒手，好不好玩没人管 | 报告末尾留最多 5 个待定点（每个带方向和取舍），用户玩完一句话选方向，交给 phaser-enhance 接着优化 |
 
@@ -129,18 +131,22 @@ video2phaser/
 │   ├── workflow.md        # 六个环节：目的、产出格式、出口条件；规则怎么判、一局怎么走、动作分解；试玩剧本；报告格式与待定点
 │   ├── assets.md          # 素材：代码画还是调接口、提示词怎么写、结果怎么看
 │   ├── quality.md         # 五项检查 + 67 条共用规则里适用的部分 + 交棒
-│   └── pitfalls.md        # 踩过的坑：接口、ffmpeg（含读不了视频时的抽帧命令）、素材、Phaser、流程
+│   └── pitfalls.md        # 踩过的坑：接口、ffmpeg（含先粗后细两遍看的抽帧命令）、素材、Phaser、流程、试玩
 ├── scripts/
 │   ├── new_game.py        # 搭骨架：模板 + Phaser + 占位音效；语言和画幅按视频给
 │   ├── gen_image.py       # 生图：Seedream 5.5，校验、上限、记账
 │   ├── gen_audio.py       # 生音：台词、音效、音乐，音色锚点、无缝循环、转码
 │   ├── verify_assets.py   # 对账：清单 ↔ 文件 ↔ 台词表 ↔ 代码引用
 │   ├── serve.py           # 本地试玩服务器（不让浏览器缓存旧代码）
-│   └── selftest.py        # 脚本自测（不联网）
+│   ├── play.py            # 无头浏览器真实试玩：列出能点的东西，照步骤表点击、拖动、截图、连拍，量反馈延迟
+│   ├── frames.py          # 抽帧看视频：拼总览、拼细条、放大认小字和图标、找画面突变、量响度、逐帧找变化；每一格是第几秒打出来
+│   ├── check_build.py     # 收尾核对（只读）：进度表、磁盘、证据三方对一遍；证据是不是最后一次改动之后留下的
+│   ├── store.py           # 清单（assets.json）的读和写：几批生成同时跑也不丢记录，写到一半被掐断也不留半个文件
+│   └── selftest.py        # 脚本自测（不联网；装了 Chrome 或 Edge 的话会起一次无头浏览器）
 └── assets/
     ├── phaser.min.js      # Phaser 4.2.1（MIT，随 skill 分发）
     ├── PHASER-LICENSE.md
-    └── template/          # 游戏骨架：加载、三通道声音、顺序等待、按钮、界面层、随机数、示例回合
+    └── template/          # 游戏骨架：加载、三通道声音、顺序等待、按钮、界面层、按倍率出图（高分屏不糊）、随机数、示例回合
 ```
 
 ## 适用范围与边界
@@ -149,11 +155,12 @@ video2phaser/
 - ⚠️ 降级：3D、多场景、真人实拍、复杂物理、联网对战 → 取最核心的一个机制做同主题的单屏简化原型，并在报告里写明
 - ❌ 不做：做完之后的优化、67 条规则的达标台账和送审（交给同仓库的 phaser-enhance）
 
-## 两个 skill 的接力
+## 三个 skill 的接力
 
 | skill | 管什么 | 标准 |
 |---|---|---|
-| **video2phaser** | **视频 → Phaser 游戏** | **先跟视频，再比视频好** |
+| **video2phaser** | **视频 → Phaser 游戏（复刻、做同款）** | **先跟视频，再比视频好** |
+| video2phaser-remix | 视频 → 全新的 Phaser 游戏（改编、吸收精华、不照抄） | 取精华，重新设计，比原作更好 |
 | phaser-enhance | 做完之后：按试玩意见优化、体检、整改、送审 | 优化手册 + 67 条规则 + 证据 |
 
 video2phaser 把 67 条规则里能靠工程结构保证的部分做进了模板，生成过程不调用 phaser-enhance；交付时留下待定点，用户玩过、选好方向之后再交给它。

@@ -8,21 +8,23 @@
 
 四段可以只叫其中一段。儿童游戏拿 67 条面向 3–8 岁的质量规则当标尺（PX、L、LS、LG、AP、SP、EN，带数值预算；规则来源是 Game Enhancement Prep（GEP-001）工具包里的共用规则）。不是儿童游戏也能用：只做优化和对任何游戏都成立的通用规则。
 
-它和同一个仓库里的 **video2phaser** 是接力关系：video2phaser 从视频做出游戏，交付时在报告末尾留下"待定点"；你玩一遍、选好方向，剩下的交给本 skill。两个 skill 要一起装。别的来路的 Phaser 游戏也可以直接交给它。
+它和同一个仓库里的 **video2phaser**、**video2phaser-remix** 是接力关系：这两个从视频做出游戏（一个复刻，一个改编），交付时在报告末尾留下"待定点"；你玩一遍、选好方向，剩下的交给本 skill。几个 skill 要一起装。别的来路的 Phaser 游戏也可以直接交给它。
 
 ## 安装
 
 仓库链接发给你的 AI 助手，说：
 
-> 帮我安装这两个 skill：https://github.com/AMSnoopy/video2phaser
+> 帮我安装这几个 skill：https://github.com/AMSnoopy/video2phaser
 
-或者手动：把 `phaser-enhance/` 和 `video2phaser/` 两个文件夹复制到技能目录（`~/.agents/skills/<skill 名>/`、`~/.claude/skills/<skill 名>/` 等）。安装后新开会话即可触发；更新就是把文件夹用仓库新内容覆盖。
+或者手动：把 `phaser-enhance/`、`video2phaser/`、`video2phaser-remix/` 三个文件夹复制到技能目录（`~/.agents/skills/<skill 名>/`、`~/.claude/skills/<skill 名>/` 等）。安装后新开会话即可触发；更新就是把文件夹用仓库新内容覆盖。
 
 ## 使用
 
 video2phaser 交付后，报告末尾有"留给你的待定点"，每个带 A/B/C 几个方向。玩一遍，回一句话：
 
 > 这是 video2phaser 做好的游戏：`match-pairs`。我的选择：1A 2B 3 保持。另外我玩下来觉得：…。剩下的交给 phaser-enhance。
+
+改编来的游戏，开头换成"这是 video2phaser-remix 做好的游戏"，其余一样。
 
 它会：
 
@@ -44,9 +46,9 @@ video2phaser 交付后，报告末尾有"留给你的待定点"，每个带 A/B/
 
 ## 依赖
 
-- AI 助手要能读写文件、执行命令、看图，并在浏览器里真实试玩（要靠运行才能判断的规则，证据来自实机）。
+- AI 助手要能读写文件、执行命令、看图，并在浏览器里真实试玩（要靠运行才能判断的规则，证据来自实机）。宿主不能开浏览器的，用 video2phaser 的 `scripts/play.py` 起无头浏览器代劳；量反馈延迟、连拍看动作、挨个点能碰的东西，`references/playbook.md` 里写了怎么用它。
 - 脚本只用 Python 3.8+ 标准库，`audit` 和 `ledger check` 只读。
-- 优化时要重出素材（语音、图片），用的是 video2phaser 的脚本，所以两个 skill 一起装。
+- 优化时要重出素材（语音、图片），用的是 video2phaser 的脚本（video2phaser-remix 也用这一套），所以几个 skill 一起装。
 
 ## 目录结构
 

@@ -24,6 +24,7 @@
   - 去掉首尾多余静音、统一响度、转成 MP3（Safari 不放 OGG，MP3 哪里都能放）；原始 WAV 不保留
   - 音乐裁到目标长度，结尾交叉淡化进开头，成为无缝循环
   - 每段最多 3 次尝试，来源和次数记进 assets.json；返回的网址 24 小时失效，所以当场下载
+  - 几批同时跑也不丢别人的记录：清单按条目合并、原子写入（store.py）
 
 好不好听脚本判断不了（音色合不合适、有没有念错字、音乐顺不顺耳）：报告里列进要人亲耳听的清单。
 
@@ -45,6 +46,13 @@ import urllib.error
 import urllib.request
 import zlib
 from pathlib import Path
+
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))          # 同目录的 store：清单的读和写
+sys.dont_write_bytecode = True                         # 不在 skill 目录里留 __pycache__
+import store  # noqa: E402
 
 ENDPOINT = "https://dashscope.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer"
 MODEL = "qwen-audio-3.1-tts-next"
@@ -316,12 +324,6 @@ def read_json(path, what):
         bail("%s 读不了：%s" % (what, e), 1)
 
 
-def save_json(path, data):
-    with open(str(path), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-
-
 def relative(project, path):
     return path.relative_to(project).as_posix()
 
@@ -395,7 +397,7 @@ def prepare_music(ffmpeg, ffprobe, raw, workdir, fmt, loop_seconds, xfade):
 def produce(ctx, what, prompt, bucket, extra, prepare, finish, ref_uri=None, note=""):
     """最多试 3 次。每次都先记账再调用，中途断了次数也不会归零。
     返回 1 成功，0 试完仍不合格，None 是 --dry-run。finish(处理好的文件, 秒数) 负责挪到最终位置并返回 (路径, 要记进清单的字段)。"""
-    project, manifest_path, manifest, tools, headers, args = ctx
+    project, book, manifest, tools, headers, args = ctx
     record = bucket.get(what) or {}
     attempts, before, limit, fresh = starting_attempts(record, prompt, bool(args.force))
     if fresh:
@@ -414,7 +416,7 @@ def produce(ctx, what, prompt, bucket, extra, prepare, finish, ref_uri=None, not
             print(text.replace(ref_uri, "<参照音频>") if ref_uri else text)
             return None
         bucket[what] = dict(record, source="api", attempts=attempts, attemptsBefore=before, prompt=prompt, **extra)
-        save_json(manifest_path, manifest)                            # 先记账再调用，中途断了次数也不会归零
+        book.save()                                                  # 先记账再调用，中途断了次数也不会归零
         data = request(ENDPOINT, encode_body(body), headers, TIMEOUT, what)
         audio = (data.get("output") or {}).get("audio") or {}
         if not audio.get("url"):
@@ -440,7 +442,7 @@ def produce(ctx, what, prompt, bucket, extra, prepare, finish, ref_uri=None, not
         said = detail.pop("said", "")
         old = record.get("file")
         bucket[what].update(detail)
-        save_json(manifest_path, manifest)
+        book.save()
         if old and old != detail.get("file") and (project / old).is_file():
             (project / old).unlink()                                  # 换了格式或占位文件，别留下孤儿
         more = "  · 循环 %.1f 秒" % info["loopSeconds"] if "loopSeconds" in info else ""
@@ -494,7 +496,7 @@ def speech_jobs(content, lang, only_id, redo, done):
 
 
 def do_speech(ctx, args):
-    project, manifest_path, manifest, tools, headers, _ = ctx
+    project, book, manifest, tools, headers, _ = ctx
     content = read_json(project / "content.json", "content.json")
     lang = args.lang or content.get("defaultLanguage")
     lines = manifest["audio"].setdefault("lines", {}).setdefault(lang, {})
@@ -555,7 +557,7 @@ def do_speech(ctx, args):
 
 
 def do_sfx(ctx, args):
-    project, manifest_path, manifest, tools, headers, _ = ctx
+    project, book, manifest, tools, headers, _ = ctx
     bucket = manifest["audio"].setdefault("sfx", {})
     folder = project / "assets" / "audio" / "sfx"
     folder.mkdir(parents=True, exist_ok=True)
@@ -573,7 +575,7 @@ def do_sfx(ctx, args):
 
 
 def do_music(ctx, args):
-    project, manifest_path, manifest, tools, headers, _ = ctx
+    project, book, manifest, tools, headers, _ = ctx
     bucket = manifest["audio"].setdefault("music", {})
     folder = project / "assets" / "audio" / "music"
     folder.mkdir(parents=True, exist_ok=True)
@@ -655,10 +657,13 @@ def main():
         bail("在 %s 里没有找到 DASHSCOPE_API_KEY（生音的 key）。\n"
              "两个 key 都放在这个文件里，一行一个：ARK_API_KEY=…  DASHSCOPE_API_KEY=…" % KEYS_FILE)
 
-    manifest_path = project / "assets.json"
-    manifest = read_json(manifest_path, "assets.json")
+    try:
+        book = store.Manifest.load(project / "assets.json")
+    except (OSError, ValueError) as e:
+        bail("assets.json 读不了：%s" % e, 1)
+    manifest = book.data
     manifest.setdefault("audio", {})
-    ctx = (project, manifest_path, manifest, (ffmpeg, ffprobe),
+    ctx = (project, book, manifest, (ffmpeg, ffprobe),
            {"Authorization": "Bearer " + (api_key or ""), "Content-Type": "application/json"}, args)
     return {"speech": do_speech, "sfx": do_sfx, "music": do_music}[args.kind](ctx, args)
 

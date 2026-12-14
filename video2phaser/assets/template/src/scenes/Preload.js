@@ -1,12 +1,15 @@
 import { queueAll } from '../core/assets.js';
 import { GameAudio } from '../core/audio.js';
+import { GAME } from '../config.js';
+import { designCamera } from '../core/ui.js';
 
 // 按 assets.json 把图和声音全部加载进来，然后进开始界面
 export class Preload extends Phaser.Scene {
   constructor() { super('Preload'); }
 
   preload() {
-    const { width, height } = this.scale;                  // 设计分辨率
+    designCamera(this);                                    // 加载条按设计分辨率摆
+    const { width, height } = GAME;                        // 设计分辨率
     const w = Math.min(420, width * 0.5);
     const h = 18;
     const x = (width - w) / 2;

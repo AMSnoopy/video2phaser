@@ -15,6 +15,7 @@ jobs.json 是一个数组，每项：{"id": "fox", "prompt": "…", "size": "512
   - 尺寸太小（总像素不到 1280×720）时自动放大去生成，回来再缩到你要的尺寸
   - 透明图：验证四角透明、主体不贴边；网格图：验证每格有内容、不压格线。不过就带着纠正要求重试
   - 每个素材最多 3 次尝试；接口生成的图默认最多 30 张（--complex 时 50）。次数和来源记进 assets.json
+  - 几批同时跑也不丢别人的记录：清单按条目合并、原子写入（store.py）
   - 返回的网址 24 小时失效，所以当场下载
 
 内容对不对（主体、有没有多余的字、和参照像不像）脚本判断不了：看图，不满意用 --hint 带着要求重跑。
@@ -37,6 +38,13 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
+
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))          # 同目录的 store：清单的读和写
+sys.dont_write_bytecode = True                         # 不在 skill 目录里留 __pycache__
+import store  # noqa: E402
 
 ENDPOINT = "https://ark.cn-beijing.volces.com/api/v3/images/generations"
 MODEL = "doubao-seedream-5-5-261028"
@@ -291,22 +299,13 @@ def check_grid(alpha, width, height, cols, rows):
 
 # ---------------------------------------------------------------- 清单
 def load_manifest(project):
-    path = project / "assets.json"
-    if path.exists():
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except ValueError as e:
-            bail("assets.json 不是合法的 JSON：%s" % e, 1)
-    else:
-        data = {}
-    data.setdefault("images", {})
-    return data
-
-
-def save_manifest(project, data):
-    with open(str(project / "assets.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    """清单的读写经 store：几批生成同时跑也不丢别人的记录，写到一半被掐断也不留半个文件。"""
+    try:
+        book = store.Manifest.load(project / "assets.json")
+    except (OSError, ValueError) as e:
+        bail("assets.json 读不了：%s" % e, 1)
+    book.data.setdefault("images", {})
+    return book
 
 
 def api_image_count(manifest):
@@ -385,7 +384,8 @@ def to_jpg(ffmpeg, src, dst):
 
 def generate(project, job, complex_mode, price, tools, dry_run=False):
     ffmpeg, ffprobe = tools
-    manifest = load_manifest(project)
+    book = load_manifest(project)
+    manifest = book.data
     image_id = job["id"]
     entry = manifest["images"].get(image_id) or {}
 
@@ -427,7 +427,7 @@ def generate(project, job, complex_mode, price, tools, dry_run=False):
         attempts += 1
         manifest.setdefault("images", {}).setdefault(image_id, {}).update(
             {"source": "api", "attempts": attempts, "attemptsBefore": before, "model": MODEL, "prompt": prompt})
-        save_manifest(project, manifest)                        # 先记账再调用：中途断了次数也不会归零
+        book.save()                                              # 先记账再调用：中途断了次数也不会归零
         full_prompt = prompt + ("\n" + fixed if fixed else "")
         print("%s：第 %d/%d 次%s" % (image_id, attempts, limit, "（带纠正要求）" if fixed else ""))
         data = request(ENDPOINT, encode_body(build_body(full_prompt, aw, ah, transparent, refs)), headers, TIMEOUT, image_id)
@@ -490,7 +490,7 @@ def generate(project, job, complex_mode, price, tools, dry_run=False):
         else:
             for stale in ("grid", "cell"):
                 manifest["images"][image_id].pop(stale, None)
-        save_manifest(project, manifest)
+        book.save()
         if old_file and old_file != manifest["images"][image_id]["file"] and (project / old_file).is_file():
             (project / old_file).unlink()                        # 上一版换了格式，别留下孤儿文件
         print("完成 %s → %s  %d×%d %s%s  第 %d 次 · 一共试了 %d 次 · 约 %.2f 元 · 累计 %d/%d 张" % (
@@ -554,7 +554,7 @@ def main():
         bail("%s 不像游戏目录：里面没有 content.json。先用 new_game.py 搭骨架。" % project)
     tools = need_tools()
 
-    manifest = load_manifest(project)
+    manifest = load_manifest(project).data
     try:
         check_cap(manifest, [job["id"] for job in jobs], args.complex)
     except Guard as e:

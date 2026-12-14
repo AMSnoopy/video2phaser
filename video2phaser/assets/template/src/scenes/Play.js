@@ -1,6 +1,7 @@
 import { levels } from '../core/content.js';
 import { wait, tweenDone } from '../core/flow.js';
-import { label, text, toHud, TEXT } from '../core/ui.js';
+import { label, text, toHud, TEXT, designCamera } from '../core/ui.js';
+import { GAME } from '../config.js';
 import { createRng } from '../core/rng.js';
 import { C, hex } from '../art/palette.js';
 import { star, circle, roundRect, softDot } from '../art/shapes.js';
@@ -33,6 +34,7 @@ export class Play extends Phaser.Scene {
     this.events.once('shutdown', () => this.audio.stopSpeech());
     if (this.audio.has('music.bgm')) this.audio.playMusic('bgm');
 
+    designCamera(this);
     this.cameras.main.setBackgroundColor(C.sky);
 
     // [DEMO] 进度：一颗星星加 "已得 / 总数"。代码画的图第一次用到时生成
@@ -63,7 +65,7 @@ export class Play extends Phaser.Scene {
 
   // 选项的位置：一行排开，间距均匀
   spots(n) {
-    const { width, height } = this.scale;
+    const { width, height } = GAME;   // 设计分辨率
     const gap = Math.min(250, (width - 240) / Math.max(n - 1, 1));
     const x0 = width / 2 - (gap * (n - 1)) / 2;
     return Array.from({ length: n }, (_, i) => ({ x: x0 + i * gap, y: height / 2 + 60 }));
@@ -83,10 +85,13 @@ export class Play extends Phaser.Scene {
 
     await this.audio.say('prompt');                          // 1 指令：说完再动手
 
-    this.items = this.spots(cfg.options).map((p, i) =>      // 2 摆出选项，一个一个来：一次只有一样东西在动（PX-08）
+    this.items = this.spots(cfg.options).map((p, i) =>      // 2 摆出选项，一个一个来：一次只有样东西在动（PX-08）
       this.add.image(p.x, p.y, textures[i]).setAlpha(0));
+    // 一摆出来就登记成可点的。Phaser 的登记要到下一帧才生效：等动画播完、宣布"可以点了"再登记，
+    // 帧率一低，最快的那一下会落空（点了没反应）。什么时候真的收，由下面的 busy 把门（onTap 开头）。
     this.items.forEach((item, i) => {
       item.setData('answer', i === answer);
+      item.setInteractive();
       item.on('pointerdown', () => this.onTap(item));
     });
     for (const item of this.items) {
@@ -103,7 +108,6 @@ export class Play extends Phaser.Scene {
     this.answerItem = this.items[answer];
     this.wrong = 0;
     this.busy = false;                                       // 3 现在可以点了
-    this.items.forEach((item) => item.setInteractive());
   }
 
   // 4 判定与反馈。按下的这一下就给反馈：声音立刻响，动画从这一帧开始（PX-04）
@@ -159,7 +163,7 @@ export class Play extends Phaser.Scene {
       return;
     }
     this.audio.sfx('win');
-    const { width, height } = this.scale;
+    const { width, height } = GAME;   // 设计分辨率
     const banner = label(this, width / 2, height / 2, 'level_up', TEXT.banner).setAlpha(0).setScale(0.6).setDepth(20);
     await tweenDone(this, { targets: banner, alpha: 1, scaleX: 1, scaleY: 1, duration: 350, ease: 'Back.easeOut' });
     await this.audio.say('level_up');

@@ -1,4 +1,5 @@
-import { button, toHud, text, TEXT } from '../core/ui.js';
+import { button, designCamera, toHud, text, TEXT } from '../core/ui.js';
+import { GAME } from '../config.js';
 import { title } from '../core/content.js';
 import { C } from '../art/palette.js';
 import { star } from '../art/shapes.js';
@@ -9,8 +10,9 @@ export class Start extends Phaser.Scene {
   constructor() { super('Start'); }
 
   create() {
+    designCamera(this);
     this.cameras.main.setBackgroundColor(C.sky);
-    const { width, height } = this.scale;
+    const { width, height } = GAME;   // 设计分辨率
     const cx = width / 2;
     const cy = height / 2;
 

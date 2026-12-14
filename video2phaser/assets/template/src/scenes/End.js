@@ -1,5 +1,6 @@
 import { wait, tweenDone } from '../core/flow.js';
-import { label, button, toHud, TEXT } from '../core/ui.js';
+import { label, button, toHud, TEXT, designCamera } from '../core/ui.js';
+import { GAME } from '../config.js';
 import { C } from '../art/palette.js';
 import { star } from '../art/shapes.js';
 
@@ -15,9 +16,10 @@ export class End extends Phaser.Scene {
   create() {
     this.audio = this.registry.get('audio');
     this.events.once('shutdown', () => this.audio.stopSpeech());
+    designCamera(this);
     this.cameras.main.setBackgroundColor(C.sky);
 
-    const { width, height } = this.scale;
+    const { width, height } = GAME;   // 设计分辨率
     const cx = width / 2;
     const cy = height / 2;
     label(this, cx, cy - 190, 'finished', TEXT.banner);
@@ -27,7 +29,7 @@ export class End extends Phaser.Scene {
   async showStars(cx, cy) {
     // 成果一颗一颗亮起来
     const key = star(this, C.star);
-    const gap = Math.min(110, (this.scale.width - 200) / Math.max(this.stars, 1));
+    const gap = Math.min(110, (GAME.width - 200) / Math.max(this.stars, 1));
     const x0 = cx - (gap * (this.stars - 1)) / 2;
     const stars = [];
     for (let i = 0; i < this.stars; i++) {
