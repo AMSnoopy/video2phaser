@@ -1,15 +1,17 @@
 import { getLang, voiceEnabled, t } from './content.js';
 
-// 三个通道各自的音量（LS-01 的数值）。说话时把音乐压低，说完抬回来。
-const VOLUME = { music: 0.4, musicWhileTalking: 0.15, sfx: 0.4 };
+// 三个通道的默认起始音量（可按游戏听感与受众调整；低龄送审档参考 LS-01：0.4 / 0.15 / 0.4）。
+// 说话时自动压低音乐，说完恢复。
+export const DEFAULT_VOLUME = { music: 0.4, musicWhileTalking: 0.15, sfx: 0.4 };
 
 // 没有语音文件时按字数估一个说话时长，让流程照样往下走
 const estimateMs = (text) => Math.max(900, [...text].length * 260);
 
 // 游戏级的声音管理：换场景、重开都不重建，所以背景音乐不会断，也不会叠两份。
 export class GameAudio {
-  constructor(game) {
+  constructor(game, volume = {}) {
     this.game = game;
+    this.volume = { ...DEFAULT_VOLUME, ...volume };
     this.speech = null;
     this.music = null;
     this.fallback = null;
@@ -54,7 +56,7 @@ export class GameAudio {
   sfx(id) {
     const key = `sfx.${id}`;
     if (!this.has(key)) return this._warnOnce(`还没有这个音效：${key}`);
-    this.game.sound.play(key, { volume: VOLUME.sfx });    // 播完自动销毁
+    this.game.sound.play(key, { volume: this.volume.sfx });    // 播完自动销毁
   }
 
   // 背景音乐循环播放；已经在播的同一首不重复起
@@ -63,7 +65,7 @@ export class GameAudio {
     if (this.music && this.music.key === key) return;
     this.stopMusic();
     if (!this.has(key)) return this._warnOnce(`还没有这段音乐：${key}`);
-    this.music = this.game.sound.add(key, { loop: true, volume: VOLUME.music });
+    this.music = this.game.sound.add(key, { loop: true, volume: this.volume.music });
     this.music.play();
   }
 
@@ -75,9 +77,10 @@ export class GameAudio {
   }
 
   _duck(on) {
-    if (this.music) this.music.setVolume(on ? VOLUME.musicWhileTalking : VOLUME.music);
+    if (this.music) this.music.setVolume(on ? this.volume.musicWhileTalking : this.volume.music);
   }
 
+  // 跨场景的纯占位延时（没有 scene 引用）；每次 stopSpeech / 场景 shutdown 会 clearTimeout
   _fallback(key) {
     this.stopSpeech();
     return new Promise((resolve) => {

@@ -129,6 +129,14 @@ expect("audit: raw project folder is recognised as not a finished game", audit_o
 put(plain, "game.json", "{oops")
 expect("audit: broken game.json is reported once", audit_of(plain), 1,
        ["game.json 不是合法 JSON，工具会把游戏显示成错误状态"], has_not=["game.json 是空的", "缺 game.json"])
+age3 = WORK / "age3"
+put(age3, "index.html")
+put(age3, "game.json", json.dumps({"schema": "creator-game-profile/1", "engine": "Phaser", "name": {"zh-Hans": "幼龄"}}))
+put(age3, "content.json", json.dumps({"intendedAges": [3], "strings": {"zh-Hans": {"a": "一二三四五六七八九"}}}))
+put(age3, "materials.json", '{"schema": "partner-game-materials/1"}')
+put(age3, "lib/LICENSE", "MIT")
+expect("audit: LS-03 enforces 8-char limit for ages=[3]", audit_of(age3), 0,
+       ["LS-03 按 3–4 岁档每句不超过 8 字"])
 expect("audit: missing directory", call(tool.audit, game=str(WORK / "nope")), 2, ["游戏目录不存在"])
 
 # ---------------------------------------------------------------- ledger

@@ -182,6 +182,8 @@ def main():
     ap.add_argument("--also", action="append", default=[], metavar="语言", help="再加一门语言，可以重复；主语言不变")
     ap.add_argument("--video", help="参考视频：画幅按它显示时的宽高算")
     ap.add_argument("--size", help="设计分辨率，宽x高；不给 --video 时必须给")
+    ap.add_argument("--stages", choices=("video", "remix"), default="video",
+                    help="progress.md 的环节表：video（默认 6 环节）或 remix（7 环节）")
     args = ap.parse_args()
 
     langs = [args.lang] + [code for code in args.also if code != args.lang]
@@ -229,7 +231,8 @@ def main():
     (out / "build").mkdir(exist_ok=True)
     progress = out / "build" / "progress.md"
     if not progress.exists():
-        write_text(progress, PROGRESS % ("主语言 %s%s · 画幅 %dx%d（%s）" % (
+        tpl = PROGRESS_REMIX if args.stages == "remix" else PROGRESS
+        write_text(progress, tpl % ("主语言 %s%s · 画幅 %dx%d（%s）" % (
             args.lang, "，另加 " + "、".join(langs[1:]) if len(langs) > 1 else "", width, height, source)))
 
     print("骨架已搭好：%s" % out)
@@ -252,6 +255,26 @@ PROGRESS = """# 进度
 | 3 骨架 | 进行中 | 核心玩法用占位美术跑通 |
 | 4 素材 | 未开始 | 清单在 assets.json |
 | 5 打磨 | 未开始 | 检查逐条留证据：状态截图、镜头位置、动作对照 |
+| 6 验收 | 未开始 | 产出 build/report.md |
+
+## 卡点与待定
+
+（没有就写"无"）
+"""
+
+
+PROGRESS_REMIX = """# 进度
+
+断点恢复的唯一依据。任何时刻停下，先更新这里。状态只有：未开始 / 进行中 / 完成。
+
+| 环节 | 状态 | 要点与下一步 |
+|---|---|---|
+| 0 接单 | 完成 | %s |
+| 1 拆解 | 未开始 | 产出 build/analysis.md：规则、流程、动作、精华三栏 |
+| 2 改编 | 未开始 | 产出 build/design.md：精华清单、保住清单、核心逻辑与体验设计 |
+| 3 骨架 | 进行中 | 核心玩法用占位美术跑通 |
+| 4 素材 | 未开始 | 清单在 assets.json |
+| 5 打磨 | 未开始 | 逐项检查并留证据 |
 | 6 验收 | 未开始 | 产出 build/report.md |
 
 ## 卡点与待定

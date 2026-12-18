@@ -185,6 +185,14 @@ expect("gen_audio：请求体是纯 ASCII，带参照、语速和种子", raw.de
        and body["input"]["seed"] == 5 and body["input"]["format"] == "wav" and body["model"] == audio.MODEL, body)
 expect("gen_audio：循环长度随素材长度调整", audio.loop_length(20, 16, 1.5) == 16 and audio.loop_length(12, 16, 1.5) == 10.5,
        (audio.loop_length(20, 16, 1.5), audio.loop_length(12, 16, 1.5)))
+expect("gen_audio：非中文台词/音效/音乐使用英文提示包裹，中文使用中文包裹",
+       "Clean speech only" in audio.format_speech_prompt("en", "Warm narrator", "Great job!", False)
+       and "只有人声" in audio.format_speech_prompt("zh-Hans", "温柔女声", "太棒了！", False)
+       and "Sound effect only" in audio.format_sfx_prompt("Crisp bubble pop", 2)
+       and "Instrumental music only" in audio.format_music_prompt("Light marimba loop", 18))
+expect("gen_image/gen_audio：build_body 支持显式覆盖 model",
+       image.build_body("cat", 1024, 1024, True, [], model="custom-img")["model"] == "custom-img"
+       and audio.build_body("hi", None, None, None, model="custom-aud")["model"] == "custom-aud")
 
 content = {"voice": "all", "strings": {"zh-Hans": {"a": "你好", "b": "再见", "hud": "分数"}, "en": {"a": "Hello"}},
            "silent": ["hud"], "speakers": {"b": "cat"}}
@@ -238,6 +246,9 @@ def scaffold(folder, *extra):
     return code, text, (json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {})
 
 
+code, text, content = scaffold("scaffold-remix", "--lang", "en", "--size", "1280x720", "--stages", "remix")
+expect("new_game：--stages remix 生成含 2 改编 的 7 环节进度表",
+       code == 0 and "| 2 改编 |" in (WORK / "scaffold-remix" / "build" / "progress.md").read_text(encoding="utf-8"), text)
 game = WORK / "scaffold-game"
 code, text, content = scaffold("scaffold-game", "--lang", "zh-Hans", "--also", "en", "--size", "1280x720")
 config = (game / "src" / "config.js").read_text(encoding="utf-8") if code == 0 else ""

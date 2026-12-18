@@ -55,7 +55,7 @@ sys.dont_write_bytecode = True                         # 不在 skill 目录里�
 import store  # noqa: E402
 
 ENDPOINT = "https://dashscope.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer"
-MODEL = "qwen-audio-3.1-tts-next"
+MODEL = os.environ.get("V2P_AUDIO_MODEL") or "qwen-audio-3.1-tts-next"
 MAX_ATTEMPTS = 3
 TIMEOUT = 300
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -124,8 +124,8 @@ def read_key(name):
 
 
 # ---------------------------------------------------------------- 请求
-def build_body(text_prompt, ref_uri=None, rate=None, seed=None):
-    body = {"model": MODEL, "input": {"text_prompt": text_prompt, "format": "wav"}}
+def build_body(text_prompt, ref_uri=None, rate=None, seed=None, model=None):
+    body = {"model": model or MODEL, "input": {"text_prompt": text_prompt, "format": "wav"}}
     if ref_uri:
         body["input"]["references"] = [{"audio_data": ref_uri}]
     if rate:
@@ -394,6 +394,47 @@ def prepare_music(ffmpeg, ffprobe, raw, workdir, fmt, loop_seconds, xfade):
 
 
 # ---------------------------------------------------------------- 一次生成的主线
+def has_cjk(text):
+    return any("\u3400" <= ch <= "\u9fff" for ch in text)
+
+
+def format_speech_prompt(lang, lead, text, has_anchor=False, hint=""):
+    quoted = text.strip()
+    end = "" if quoted and quoted[-1] in "。！？!?.…" else ("。" if (lang or "").lower().startswith("zh") else ".")
+    if (lang or "").lower().startswith("zh") or has_cjk(quoted):
+        prefix = lead if has_anchor else (lead + "，" if lead else "")
+        prompt = "%s说：“%s%s”只有人声，没有背景音乐，没有音效。" % (prefix, quoted, end)
+    elif has_anchor:
+        prompt = "%s says: \"%s%s\" Clean speech only, no background music, no sound effects." % (lead, quoted, end)
+    else:
+        prompt = "%s speaking: \"%s%s\" Clean speech only, no background music, no sound effects." % (lead, quoted, end)
+    if hint:
+        prompt += " " + hint.strip()
+    return prompt
+
+
+def format_sfx_prompt(desc, max_seconds, hint=""):
+    text = desc.strip().rstrip("。.")
+    if has_cjk(text):
+        prompt = "%s。纯音效，没有人声，没有音乐，时长约 %d 秒。" % (text, max_seconds)
+    else:
+        prompt = "%s. Sound effect only, no speech, no music, about %d seconds." % (text, max_seconds)
+    if hint:
+        prompt += " " + hint.strip()
+    return prompt
+
+
+def format_music_prompt(desc, approx_seconds, hint=""):
+    text = desc.strip().rstrip("。.")
+    if has_cjk(text):
+        prompt = "%s。纯音乐，没有人声，没有人声哼唱，节奏稳定，约 %d 秒。" % (text, approx_seconds)
+    else:
+        prompt = "%s. Instrumental music only, no vocals, no humming, steady tempo, about %d seconds." % (text, approx_seconds)
+    if hint:
+        prompt += " " + hint.strip()
+    return prompt
+
+
 def produce(ctx, what, prompt, bucket, extra, prepare, finish, ref_uri=None, note=""):
     """最多试 3 次。每次都先记账再调用，中途断了次数也不会归零。
     返回 1 成功，0 试完仍不合格，None 是 --dry-run。finish(处理好的文件, 秒数) 负责挪到最终位置并返回 (路径, 要记进清单的字段)。"""
@@ -410,7 +451,7 @@ def produce(ctx, what, prompt, bucket, extra, prepare, finish, ref_uri=None, not
     while attempts < limit:
         attempts += 1
         print("%s：第 %d/%d 次%s" % (what, attempts, limit, note))
-        body = build_body(prompt, ref_uri, args.rate, base_seed + attempts)
+        body = build_body(prompt, ref_uri, args.rate, base_seed + attempts, args.model)
         if args.dry_run:                                              # 只看请求：不调用，也不记账
             text = json.dumps(body, ensure_ascii=False, indent=2)
             print(text.replace(ref_uri, "<参照音频>") if ref_uri else text)
@@ -528,12 +569,8 @@ def do_speech(ctx, args):
             lead = "@voice1"
             ref = "data:audio/mpeg;base64," + base64.b64encode((project / anchor).read_bytes()).decode("ascii")
         else:
-            lead, ref = voice["style"] + "，", None
-        quoted = text.strip()
-        end = "" if quoted and quoted[-1] in "。！？!?.…" else "。"       # 句子自带句末标点就不重复加
-        prompt = "%s说：“%s%s”只有人声，没有背景音乐，没有音效。" % (lead, quoted, end)
-        if args.hint:
-            prompt += " " + args.hint.strip()
+            lead, ref = voice["style"] + ("，" if lang.lower().startswith("zh") else ","), None
+        prompt = format_speech_prompt(lang, lead.rstrip("，,"), text, bool(anchor), args.hint or "")
         final = project / "assets" / "audio" / "voice" / lang / (key + "." + args.format)
         final.parent.mkdir(parents=True, exist_ok=True)
 
@@ -562,9 +599,7 @@ def do_sfx(ctx, args):
     folder = project / "assets" / "audio" / "sfx"
     folder.mkdir(parents=True, exist_ok=True)
     final = folder / (args.id + "." + args.format)
-    prompt = "%s。纯音效，没有人声，没有音乐，时长约 %d 秒。" % (args.desc.strip().rstrip("。"), args.max_seconds)
-    if args.hint:
-        prompt += " " + args.hint.strip()
+    prompt = format_sfx_prompt(args.desc, args.max_seconds, args.hint or "")
 
     def finish(out, seconds):
         out.replace(final)
@@ -581,9 +616,7 @@ def do_music(ctx, args):
     folder.mkdir(parents=True, exist_ok=True)
     final = folder / (args.id + "." + args.format)
     want = max(args.loop_seconds + args.xfade, args.loop_seconds)
-    prompt = "%s。纯音乐，没有人声，没有人声哼唱，节奏稳定，约 %d 秒。" % (args.desc.strip().rstrip("。"), int(want) + 3)
-    if args.hint:
-        prompt += " " + args.hint.strip()
+    prompt = format_music_prompt(args.desc, int(want) + 3, args.hint or "")
 
     def finish(out, seconds):
         out.replace(final)
@@ -607,6 +640,7 @@ def main():
                        help="游戏目录（里面有 content.json 和 assets.json）")
         p.add_argument("--format", choices=("mp3", "ogg"), default="mp3" if before_sub else unset, help="输出格式，默认 mp3")
         p.add_argument("--rate", type=float, default=None if before_sub else unset, help="语速 0.5–2.0，不写用接口默认")
+        p.add_argument("--model", default=None if before_sub else unset, help="覆盖默认模型 ID（也可用环境变量 V2P_AUDIO_MODEL）")
         p.add_argument("--force", action="store_true", default=False if before_sub else unset,
                        help="次数用完了也要再试；报告里要写明")
         p.add_argument("--dry-run", action="store_true", default=False if before_sub else unset,

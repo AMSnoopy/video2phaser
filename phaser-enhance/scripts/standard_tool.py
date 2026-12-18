@@ -368,7 +368,7 @@ def audit(args):
         ages |= ages_in(level.get("ages") if isinstance(level, dict) else None)
     ages = ages or ages_in(game.get("ages") if isinstance(game, dict) else None) \
         or ages_in(content.get("intendedAges") if isinstance(content, dict) else None)
-    limit = 8 if 4 in ages else 18   # 跨档时取最严的一档：3–4 岁档每句 8 字，其余 18 字
+    limit = 8 if any(a in (3, 4) for a in ages) else 18   # 跨档时取最严的一档：3–4 岁档每句 8 字，其余 18 字
     long_lines = ["%s:%d %s（%d 字）" % (rel, number, piece[:32], spoken_length(piece))
                   for rel, number, piece in speech if spoken_length(piece) > limit]
     for lang, table in strings.items() if isinstance(strings, dict) else []:

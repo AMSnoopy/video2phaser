@@ -19,7 +19,7 @@ export class Start extends Phaser.Scene {
     const titleText = text(this, cx, cy - 150, title(), TEXT.title).setAlpha(0);
     this.tweens.add({ targets: titleText, alpha: 1, duration: 400, ease: 'Sine.easeOut' });
 
-    // [DEMO] 引导角色（这里用一颗星星代替）：滑入之后缓慢呼吸。呼吸幅度 4%，不弹跳（LS-05）
+    // [DEMO] 引导角色示例（这里用一颗星星代替）：滑入之后轻柔呼吸。按你的角色性格和受众调整幅度与节奏。
     const buddy = this.add.image(cx, cy - 380, star(this, C.star)).setScale(1.4);
     this.tweens.add({ targets: buddy, y: cy + 10, duration: 600, ease: 'Sine.easeOut' });
     this.tweens.add({

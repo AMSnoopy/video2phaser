@@ -115,9 +115,9 @@ export class Play extends Phaser.Scene {
 
   // 4 判定与反馈。按下的这一下就给反馈：声音立刻响，动画从这一帧开始（PX-04）
   async onTap(item) {
-    if (this.busy) return;                                   // 说话、动画进行中不收输入，流程才不会被打断
+    // 忙时用 this.busy 把门即可，不必反反复复 disableInteractive / setInteractive（pitfalls「点击什么时候生效」）。
+    if (this.busy) return;
     this.busy = true;
-    this.items.forEach((it) => it.disableInteractive());
 
     if (item.getData('answer')) {
       this.audio.sfx('correct');
@@ -137,19 +137,22 @@ export class Play extends Phaser.Scene {
       await tweenDone(this, { targets: item, x: item.x + 14, duration: 60, yoyo: true, repeat: 3, ease: 'Sine.easeInOut' });
       await this.audio.say('try_again');
       if (this.wrong >= 2) await this.showHelp();            // 答错两次就把答案指出来（PX-07）
+      // this.items 在创建时已 setInteractive()，这里只需打开 busy 闸门即可接收点击（pitfalls「点击什么时候生效」）。
       this.busy = false;
-      this.items.forEach((it) => it.setInteractive());
     }
   }
 
   async showHelp() {
     const answer = this.answerItem;
+    const baseX = answer.scaleX;
+    const baseY = answer.scaleY;
     const ring = this.add.circle(answer.x, answer.y, 96).setStrokeStyle(8, 0xffffff, 0.95).setAlpha(0).setScale(1.5);
     this.tweens.add({ targets: ring, alpha: 1, scaleX: 1, scaleY: 1, duration: 300, ease: 'Back.easeOut' });
-    this.tweens.add({ targets: answer, scaleX: 1.18, scaleY: 1.18, duration: 420, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+    const pulse = this.tweens.add({ targets: answer, scaleX: baseX * 1.18, scaleY: baseY * 1.18, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     await this.audio.say('help');
+    pulse.stop();
     this.tweens.add({ targets: ring, alpha: 0, duration: 250, onComplete: () => ring.destroy() });
-    answer.setScale(1);
+    answer.setScale(baseX, baseY);
   }
 
   async clearBoard() {

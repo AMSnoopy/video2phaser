@@ -47,7 +47,7 @@ sys.dont_write_bytecode = True                         # 不在 skill 目录里�
 import store  # noqa: E402
 
 ENDPOINT = "https://ark.cn-beijing.volces.com/api/v3/images/generations"
-MODEL = "doubao-seedream-5-5-261028"
+MODEL = os.environ.get("V2P_IMAGE_MODEL") or "doubao-seedream-5-5-261028"
 MIN_PIXELS, MAX_PIXELS = 1280 * 720, 2880 * 2880       # 接口对显式尺寸的总像素限制
 MAX_REFS = 10
 MAX_ATTEMPTS = 3                                        # 每个素材最多几次尝试
@@ -148,9 +148,9 @@ def encode_body(body):
     return json.dumps(body, ensure_ascii=True).encode("ascii")     # 请求体里不留非 ASCII 字符
 
 
-def build_body(prompt, width, height, transparent, refs):
+def build_body(prompt, width, height, transparent, refs, model=None):
     body = {
-        "model": MODEL,
+        "model": model or MODEL,
         "prompt": prompt,
         "size": "%dx%d" % (width, height),
         "output_format": "png",
@@ -382,8 +382,9 @@ def to_jpg(ffmpeg, src, dst):
         raise RuntimeError("转 JPG 失败：\n%s" % p.stderr.decode("utf-8", "replace").strip()[-400:])
 
 
-def generate(project, job, complex_mode, price, tools, dry_run=False):
+def generate(project, job, complex_mode, price, tools, dry_run=False, model=None):
     ffmpeg, ffprobe = tools
+    use_model = model or MODEL
     book = load_manifest(project)
     manifest = book.data
     image_id = job["id"]
@@ -411,7 +412,7 @@ def generate(project, job, complex_mode, price, tools, dry_run=False):
     refs = [ref_data_uri(ffmpeg, ffprobe, resolve_ref(project, manifest, ref)) for ref in job.get("refs") or []]
     for stale in (project / "build" / "rejected").glob(image_id + "-*.png"):
         stale.unlink()                                          # 重新出这张图，上一轮被拒的不用留了
-    body = build_body(prompt, aw, ah, transparent, refs)
+    body = build_body(prompt, aw, ah, transparent, refs, use_model)
     if dry_run:
         shown = dict(body, image=["<%d 张参照图>" % len(refs)] if refs else [])
         print(json.dumps(shown, ensure_ascii=False, indent=2))
@@ -426,11 +427,11 @@ def generate(project, job, complex_mode, price, tools, dry_run=False):
     while attempts < limit:
         attempts += 1
         manifest.setdefault("images", {}).setdefault(image_id, {}).update(
-            {"source": "api", "attempts": attempts, "attemptsBefore": before, "model": MODEL, "prompt": prompt})
+            {"source": "api", "attempts": attempts, "attemptsBefore": before, "model": use_model, "prompt": prompt})
         book.save()                                              # 先记账再调用：中途断了次数也不会归零
         full_prompt = prompt + ("\n" + fixed if fixed else "")
         print("%s：第 %d/%d 次%s" % (image_id, attempts, limit, "（带纠正要求）" if fixed else ""))
-        data = request(ENDPOINT, encode_body(build_body(full_prompt, aw, ah, transparent, refs)), headers, TIMEOUT, image_id)
+        data = request(ENDPOINT, encode_body(build_body(full_prompt, aw, ah, transparent, refs, use_model)), headers, TIMEOUT, image_id)
         url = (data.get("data") or [{}])[0].get("url")
         if not url:
             raise ApiError("%s：接口没有返回图片地址。%s" % (image_id, json.dumps(data, ensure_ascii=False)[:300]))
@@ -540,6 +541,7 @@ def main():
     ap.add_argument("--complex", action="store_true", help="这个游戏确实复杂：图片上限放宽到 50 张")
     ap.add_argument("--force", action="store_true", help="次数用完了也要再试；报告里要写明")
     ap.add_argument("--price", type=float, default=0.2, help="估算用的单价（元/张），默认 0.2")
+    ap.add_argument("--model", default=None, help="覆盖默认模型 ID（也可用环境变量 V2P_IMAGE_MODEL）")
     ap.add_argument("--dry-run", action="store_true", help="不调接口，只打印将要发送的请求")
     args = ap.parse_args()
 
@@ -565,7 +567,7 @@ def main():
     for job in jobs:
         job.setdefault("force", args.force)
         try:
-            failed += generate(project, job, args.complex, args.price, tools, args.dry_run)
+            failed += generate(project, job, args.complex, args.price, tools, args.dry_run, args.model)
         except Guard as e:
             print(str(e))
             failed += 1

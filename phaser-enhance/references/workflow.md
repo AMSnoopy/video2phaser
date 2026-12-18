@@ -11,6 +11,7 @@ SKILL.md 是总纲；本文是每一步要做的事。做法和格式都是底�
 1. **年龄**：面向 3–8 岁里的哪几岁。它决定数值预算，以及 EN-05、PX-11、LG-06 是否适用。游戏目录里有 `game.json` 或 `content.json`（的 `intendedAges`）时以声明为准。
 2. **路线**：`new`（从零做出来的，video2phaser、video2phaser-remix 做的算这种）、`phaser-enhance`（已有的 Phaser 游戏）。它决定哪些规则不适用。
 3. **范围**：用户要的是只看不改（体检）、只处理某几条规则（小改），还是改到达标（整改）。范围决定投入：小改只查受影响的规则，整款游戏送审才做全量体检。
+   - **大童/少年游戏或非送审项目**：无需强跑 `ledger init`（`ledger` 仅针对 3–8 岁 GEP-001 送审档），按 `polish.md` 第八节完成优化与通用底线检查即可。
 4. **要不要先优化**：游戏是 video2phaser 或 video2phaser-remix 做的、目录里带着待定点（`build/report.md`），或者用户带着试玩意见来的，先做下面的「优化」。
 
 优化阶段不写台账。体检只出报告，或用户要求游戏目录完全只读时，台账也可以先不建。其他情况先建台账：
@@ -30,7 +31,7 @@ python "$T" ledger init --game <游戏目录> --ages 4 5 --route phaser-enhance
 
 **产出**：`build/polish-log.md`，每条一段优化记录（格式在优化手册里）。还有值得问用户的，在末尾重出待定点，格式和 video2phaser 的一样：疑问、拿不准的原因、试的时候留意什么、两三个方向、倾向。
 
-**出口**：用户选的每一条都做了，每条都有改前改后的对照；五项检查重新过了一遍；用户说“可以了”，或者没有新的待定点。然后进第 1 步：路线填 `new`，年龄按 `content.json` 的 `intendedAges`，没有就按 `build/design.md` 里推断的受众。
+**出口**：用户选的每一条都做了，每条都有改前改后的对照；五项检查重新过了一遍；用户说“可以了”，或者没有新的待定点。若面向 3–8 岁低龄儿童或需要送审，再进第 1 步（路线填 `new`，年龄取 `content.json` 的 `intendedAges` 或 `build/design.md`）；否则按 `polish.md` 第八节收尾即可，不强建 3–8 岁送审台账。
 
 ## 第 1 步：体检（只读）
 
@@ -269,6 +270,7 @@ python "$T" ledger check --game <游戏目录>                                  
 
 这个 skill 的能力有一半来自经验。遇到下面几种情况，在收尾报告里告诉用户，并提出具体的改法。用户同意后动手改，改完跑 `python <本skill目录>/scripts/selftest.py`：
 
+- **只沉淀通用原则**：从某个游戏总结进 `playbook.md`、`polish.md` 的内容，必须换到其他题材也成立；单一游戏的具体改法只留在游戏报告里。
 - 同一件手工活做了两次：建议做进 `standard_tool.py`，或把办法写进 `references/playbook.md`。
 - 一条检查报错了或漏报了：建议修脚本，并在 `scripts/selftest.py` 里加一个用例。
 - 某句说明让你绕了路：建议改那句话。
