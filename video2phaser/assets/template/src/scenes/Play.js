@@ -1,4 +1,4 @@
-import { levels } from '../core/content.js';
+import { levels, t } from '../core/content.js';
 import { wait, tweenDone } from '../core/flow.js';
 import { label, text, toHud, TEXT, designCamera } from '../core/ui.js';
 import { GAME } from '../config.js';
@@ -44,7 +44,8 @@ export class Play extends Phaser.Scene {
     this.grapeKey = circle(this, C.grape);
     toHud(this,
       this.add.image(64, 56, this.starKey).setScale(0.45),
-      this.hud = text(this, 104, 56, `0 / ${this.total}`, TEXT.hud).setOrigin(0, 0.5));   // 进度是界面：放进界面层
+      this.hud = text(this, 104, 56, `0 / ${this.total}`, TEXT.hud).setOrigin(0, 0.5),
+      this.subtitle = text(this, GAME.width / 2, 120, '', { ...TEXT.body, wordWrap: { width: GAME.width - 160 } }));   // 进度与字幕是界面：放进界面层，静音也能看懂
 
     // 一个到处复用的粒子发射器：哪里庆祝就在哪里炸一下
     this.particles = this.add.particles(0, 0, softDot(this), {
@@ -71,8 +72,13 @@ export class Play extends Phaser.Scene {
     return Array.from({ length: n }, (_, i) => ({ x: x0 + i * gap, y: height / 2 + 60 }));
   }
 
+  sayCue(key) {
+    this.subtitle.setText(t(key));
+    return this.audio.say(key);
+  }
+
   async run() {
-    await this.audio.say('intro');
+    await this.sayCue('intro');
     this.round();
   }
 
@@ -83,7 +89,7 @@ export class Play extends Phaser.Scene {
     const answer = rng.int(0, cfg.options - 1);
     const textures = [this.starKey, ...rng.shuffle([this.circleKey, this.squareKey, this.grapeKey])];
 
-    await this.audio.say('prompt');                          // 1 指令：说完再动手
+    await this.sayCue('prompt');                             // 1 指令：配音与字幕同步
 
     this.items = this.spots(cfg.options).map((p, i) =>      // 2 摆出选项，一个一个来：一次只有样东西在动（PX-08）
       this.add.image(p.x, p.y, textures[i]).setAlpha(0));
@@ -126,7 +132,7 @@ export class Play extends Phaser.Scene {
       this.tweens.killTweensOf(this.items);                  // 停下漂移，别和退场抢位置
       this.stars += 1;
       this.hud.setText(`${this.stars} / ${this.total}`);
-      await this.audio.say(this.praise.pick(PRAISE));        // 奖励落在还看着的地方（PX-09）
+      await this.sayCue(this.praise.pick(PRAISE));           // 奖励落在还看着的地方（PX-09）
       await wait(this, 400);                                 // 呼吸：庆祝播完再往下走（PX-12）
       await this.clearBoard();
       if (this.stars % ROUNDS_PER_LEVEL === 0) await this.levelUp();
@@ -135,7 +141,7 @@ export class Play extends Phaser.Scene {
       this.wrong += 1;                                       // 答错：温和地示意"再试试"，不扣分、不红叉（PX-06）
       this.audio.sfx('wrong');
       await tweenDone(this, { targets: item, x: item.x + 14, duration: 60, yoyo: true, repeat: 3, ease: 'Sine.easeInOut' });
-      await this.audio.say('try_again');
+      await this.sayCue('try_again');
       if (this.wrong >= 2) await this.showHelp();            // 答错两次就把答案指出来（PX-07）
       // this.items 在创建时已 setInteractive()，这里只需打开 busy 闸门即可接收点击（pitfalls「点击什么时候生效」）。
       this.busy = false;
@@ -149,7 +155,7 @@ export class Play extends Phaser.Scene {
     const ring = this.add.circle(answer.x, answer.y, 96).setStrokeStyle(8, 0xffffff, 0.95).setAlpha(0).setScale(1.5);
     this.tweens.add({ targets: ring, alpha: 1, scaleX: 1, scaleY: 1, duration: 300, ease: 'Back.easeOut' });
     const pulse = this.tweens.add({ targets: answer, scaleX: baseX * 1.18, scaleY: baseY * 1.18, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    await this.audio.say('help');
+    await this.sayCue('help');
     pulse.stop();
     this.tweens.add({ targets: ring, alpha: 0, duration: 250, onComplete: () => ring.destroy() });
     answer.setScale(baseX, baseY);
@@ -172,7 +178,7 @@ export class Play extends Phaser.Scene {
     const { width, height } = GAME;   // 设计分辨率
     const banner = label(this, width / 2, height / 2, 'level_up', TEXT.banner).setAlpha(0).setScale(0.6).setDepth(20);
     await tweenDone(this, { targets: banner, alpha: 1, scaleX: 1, scaleY: 1, duration: 350, ease: 'Back.easeOut' });
-    await this.audio.say('level_up');
+    await this.sayCue('level_up');
     await wait(this, 400);
     await tweenDone(this, { targets: banner, alpha: 0, duration: 250 });
     banner.destroy();

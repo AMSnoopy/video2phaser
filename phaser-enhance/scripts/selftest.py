@@ -137,6 +137,15 @@ put(age3, "materials.json", '{"schema": "partner-game-materials/1"}')
 put(age3, "lib/LICENSE", "MIT")
 expect("audit: LS-03 enforces 8-char limit for ages=[3]", audit_of(age3), 0,
        ["LS-03 按 3–4 岁档每句不超过 8 字"])
+en_long = WORK / "en_long"
+put(en_long, "index.html")
+put(en_long, "game.json", json.dumps({"schema": "creator-game-profile/1", "engine": "Phaser", "name": {"en": "Demo"}}))
+put(en_long, "content.json", json.dumps({"intendedAges": [6], "strings": {"en": {
+    "long": "Please count every single bright little star floating across the wide night sky right now."}}}))
+put(en_long, "materials.json", '{"schema": "partner-game-materials/1"}')
+put(en_long, "lib/LICENSE", "MIT")
+expect("audit: LS-03 enforces 12-word limit for English strings", audit_of(en_long), 0,
+       ["content.json strings.en.long（15 词，上限 12）"])
 expect("audit: missing directory", call(tool.audit, game=str(WORK / "nope")), 2, ["游戏目录不存在"])
 
 # ---------------------------------------------------------------- ledger

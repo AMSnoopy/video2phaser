@@ -5,7 +5,7 @@ description: 让做好的 Phaser 游戏更好：优化、增强、改进、打�
 
 # phaser-enhance：让做好的 Phaser 游戏更好（优化 → 体检 → 整改 → 送审）
 
-> 版本 v1.5.0（2026-12-19）。对应要求版本 043-review.1，规则来源是 Game Enhancement Prep（GEP-001）工具包里的共用规则。
+> 版本 v1.5.1（2026-12-19）。对应要求版本 043-review.1，规则来源是 Game Enhancement Prep（GEP-001）工具包里的共用规则。
 
 把一个做好的 Phaser 小游戏做到更好、做到可送审。四段可以只做其中一段：
 

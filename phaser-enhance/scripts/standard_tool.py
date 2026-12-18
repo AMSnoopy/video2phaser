@@ -372,10 +372,16 @@ def audit(args):
     long_lines = ["%s:%d %s（%d 字）" % (rel, number, piece[:32], spoken_length(piece))
                   for rel, number, piece in speech if spoken_length(piece) > limit]
     for lang, table in strings.items() if isinstance(strings, dict) else []:
+        is_en = str(lang).lower().startswith("en")
         for key, value in table.items() if isinstance(table, dict) else []:
             if isinstance(value, str):
-                long_lines += ["content.json strings.%s.%s（%d 字）" % (lang, key, spoken_length(piece))
-                               for piece in spoken_lines(value) if cjk(piece) and spoken_length(piece) > limit]
+                for piece in spoken_lines(value):
+                    if cjk(piece) and spoken_length(piece) > limit:
+                        long_lines.append("content.json strings.%s.%s（%d 字）" % (lang, key, spoken_length(piece)))
+                    elif is_en:
+                        words = re.findall(r"[A-Za-z0-9]+(?:'[A-Za-z]+)?", piece)
+                        if len(words) > 12:
+                            long_lines.append("content.json strings.%s.%s（%d 词，上限 12）" % (lang, key, len(words)))
     if long_lines:
         clues.append("LS-03 按 %s每句不超过 %d 字，有 %d 句超了：%s" % (
             "3–4 岁档" if limit == 8 else "默认档", limit, len(long_lines), show(long_lines, 8)))

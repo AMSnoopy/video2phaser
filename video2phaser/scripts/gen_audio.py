@@ -7,15 +7,15 @@
   python gen_audio.py --project <游戏目录> speech --lang zh-Hans --missing
       给 content.json 里还没配音的句子配音。第一次配音要先给一句音色描述：
   python gen_audio.py --project <游戏目录> speech --lang zh-Hans --id <台词键>
-                      --style "温柔亲切的年轻女性，语速偏慢"
+                      --style "温和清晰的旁白，语速适中"
       单句重出：--id <台词键> [--hint <哪里不满意>]；换音色锚点：--reset-anchor；不用参照：--no-anchor
-      哪句由谁来说，写在 content.json 的 speakers 里（{"intro": "fox"}），不写就是 narrator
+      哪句由谁来说，写在 content.json 的 speakers 里（{"intro": "guide"}），不写就是 narrator
 
   # 音效（1–3 秒）
   python gen_audio.py --project <游戏目录> sfx --id pop --desc "气泡破裂的轻快啵声"
 
   # 音乐：接口生成约 20 秒，这里做成 16 秒左右的无缝循环
-  python gen_audio.py --project <游戏目录> music --id bgm --desc "轻快可爱的儿童游戏背景音乐，木琴和拨弦"
+  python gen_audio.py --project <游戏目录> music --id bgm --desc "轻快明亮的游戏背景音乐"
                       [--loop-seconds 16] [--xfade 1.5]
 
 脚本替你做、你不用再操心的：
@@ -560,7 +560,7 @@ def do_speech(ctx, args):
             print("已去掉音色「%s」的锚点，接下来最早配好的那句会成为新锚点。" % speaker)
         if not voice.get("anchor") and not voice.get("style"):
             bail("还没给音色 \"%s\" 定描述。第一次生成时带上，例如："
-                 "--style \"温柔亲切的年轻女性，语速偏慢\"" % speaker)
+                 "--style \"温和清晰的旁白，语速适中\"" % speaker)
 
     def build(key, text, speaker):
         voice = voices[speaker]

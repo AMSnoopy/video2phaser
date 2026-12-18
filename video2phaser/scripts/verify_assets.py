@@ -42,6 +42,7 @@ USE_LINE = [re.compile(r"\b(?:say|t)\s*\(\s*['\"]([A-Za-z0-9_\-\.]+)['\"]"),
             re.compile(r"\blabel\s*\(\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*['\"]([A-Za-z0-9_\-\.]+)['\"]")]
 USE_SFX = re.compile(r"\bsfx\s*\(\s*['\"]([A-Za-z0-9_\-\.]+)['\"]")
 USE_MUSIC = re.compile(r"\bplayMusic\s*\(\s*['\"]([A-Za-z0-9_\-\.]+)['\"]")
+USE_DYNAMIC = re.compile(r"\b(?:say|sfx|playMusic)\s*\(\s*(?!['\"])[^)\s]")
 
 
 def run(cmd):
@@ -259,6 +260,7 @@ def verify(project, tools):
         tables = [keys_of[lang] for lang in languages]
         sfx_ids = set(audio.get("sfx") or {})
         music_ids = set(audio.get("music") or {})
+        dynamic_calls = []
         for src in sources:
             if src.suffix not in (".js", ".mjs"):
                 continue
@@ -272,6 +274,10 @@ def verify(project, tools):
                 r.problem("代码用到的音效在 assets.json 里没有：%s → \"%s\"" % (rel, key))
             for key in set(USE_MUSIC.findall(code)) - music_ids:
                 r.todo("代码里想要音乐 \"%s\"，assets.json 里还没有（gen_audio.py music --id %s --desc \"…\"）" % (key, key))
+            if USE_DYNAMIC.search(code):
+                dynamic_calls.append(rel)
+        if dynamic_calls:
+            r.note("检测到动态传参的音频/台词调用（静态正则不校验具体键，请在实机试玩中核对）：%s" % "、".join(sorted(dynamic_calls)))
 
     # ---- 孤儿
     orphans = [p for p in files if p.relative_to(project).parts[:1] == ("assets",) and p.resolve() not in listed]

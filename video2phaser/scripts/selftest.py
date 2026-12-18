@@ -153,6 +153,8 @@ expect("gen_image：内容压到格线会被指出（相邻的两格）", len(cr
 expect("gen_image：到 30 张就拦", guard_message(lambda: image.check_cap(manifest_with_images(30), ["new"], False)) is not None)
 expect("gen_image：--complex 时放宽到 50", guard_message(lambda: image.check_cap(manifest_with_images(49), ["new"], True)) is None
        and guard_message(lambda: image.check_cap(manifest_with_images(50), ["new"], True)) is not None)
+expect("gen_image：--cap 可自定义图片上限", guard_message(lambda: image.check_cap(manifest_with_images(55), ["new"], False, cap_override=60)) is None
+       and guard_message(lambda: image.check_cap(manifest_with_images(5), ["new"], False, cap_override=5)) is not None)
 expect("gen_image：重出已有的图不占新名额", guard_message(lambda: image.check_cap(manifest_with_images(30), ["img3"], False)) is None)
 
 failed_round = {"source": "api", "attempts": 3, "prompt": "旧提示词"}
@@ -328,6 +330,8 @@ if TOOLS:
     report, total, spoken = verify.verify(game, (ffprobe, ffmpeg))
     expect("verify_assets：干净的骨架没有问题，有待办", report.problems == [] and len(report.todos) == 3,
            (report.problems, report.todos, report.notes))
+    expect("verify_assets：动态传参的台词/音频调用会给出提醒",
+           any("动态传参" in n and "Play.js" in n for n in report.notes), report.notes)
     broken = WORK / "broken"
     shutil.copytree(str(game), str(broken))
     (broken / "assets" / "audio" / "sfx" / "wrong.wav").unlink()

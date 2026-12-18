@@ -95,8 +95,7 @@ for stream in (sys.stdout, sys.stderr):
 LOCAL = {"127.0.0.1", "localhost", "::1", "[::1]"}
 STEP_KEYS = ["log", "wait", "until", "shot", "tap", "tapCss", "tapObj", "drag", "dragObj", "list", "react", "sounds",
              "record", "eval", "check", "resize", "reload", "loop", "if"]
-# 每一种步骤，除了它自己那一项，还认哪几项写在同一层。别的写法一律报错：写错的选项不能被悄悄忽略
-# （实测：{"shot": "x", "quarter": true} 里的 quarter 被忽略，缩到四分之一的截图一张都没出，写的人不知道）。
+# 每一种步骤，除了它自己那一项，还认哪几项写在同一层。别的写法一律报错：避免错写选项被悄悄忽略。
 SIBLING = {"until": ("timeout", "optional"), "shot": ("quarter", "name"), "tap": ("hold", "note"), "tapCss": ("hold", "note"),
            "tapObj": ("note", "hold"), "drag": ("note",), "dragObj": ("note",), "record": ("note",), "if": ("then", "else"), "check": ("is",)}
 
@@ -418,9 +417,8 @@ PAGE_JS = r"""
   };
 
   // 点击区和画面对不对得上：在它看得见的那块（包围盒）里 5×5 取 25 个点，拿 Phaser 自己的命中测试数几个点得中；正中间那点单独记。
-  // 旋转着的东西包围盒不准，不看。实测过的失手：一张 512 的贴图缩到 0.4，点击区写成贴图像素的 (0,0,220,240)，换贴图后原点又被重置，
-  // 整只角色只剩左上角 16% 点得中、正中间点了没反应；点它的步骤表却一直"通过"——locate 会自己找一个点得中的角落去点。
-  // 所以 list 和 tapObj 都查这一条，对不上就报出来。
+  // 旋转着的东西包围盒不准，不看。点击区若按贴图像素而非显示像素设置，或换贴图后原点被重置，中心会点不中；
+  // list 和 tapObj 都会检查并报出，避免自动找角落点中而掩盖问题。
   P.hitCover = function (o, s) {
     var g = G();
     if (!g || !o || !o.input || !o.input.enabled || !o.input.hitArea || o.angle || o.rotation) return null;
@@ -523,8 +521,7 @@ PAGE_JS = r"""
     (s.children.list || []).forEach(function (o) { walk(o, 0); });
     return out;
   };
-  // 用了不存在的贴图的东西。框架找不到贴图时不报错，悄悄换上一张"缺图"贴图，画面上是黑块
-  // （实测：庆祝的彩纸一次给了三个贴图名，框架只认一个名字，每次庆祝飘出来的都是黑块，页面报错是 0 条）。
+  // 用了不存在的贴图的东西。框架找不到贴图时不报错，悄悄换上一张"缺图"贴图，画面上是黑块（例如误将贴图名数组当作单个字符串传入）。
   // 每截一张图查一次：截图那一刻画面上有没有黑块，不用靠人从图里找。
   P.missing = function () {
     var g = G(); if (!g) return [];

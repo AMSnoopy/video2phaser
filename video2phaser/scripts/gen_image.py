@@ -312,8 +312,8 @@ def api_image_count(manifest):
     return sum(1 for item in manifest["images"].values() if item.get("source") == "api")
 
 
-def check_cap(manifest, ids, complex_mode):
-    cap = COMPLEX_CAP if complex_mode else DEFAULT_CAP
+def check_cap(manifest, ids, complex_mode, cap_override=None):
+    cap = cap_override if cap_override is not None else (COMPLEX_CAP if complex_mode else DEFAULT_CAP)
     new = [i for i in ids if not (manifest["images"].get(i) or {}).get("source") == "api"]
     used = api_image_count(manifest)
     if used + len(new) > cap:
@@ -382,7 +382,7 @@ def to_jpg(ffmpeg, src, dst):
         raise RuntimeError("转 JPG 失败：\n%s" % p.stderr.decode("utf-8", "replace").strip()[-400:])
 
 
-def generate(project, job, complex_mode, price, tools, dry_run=False, model=None):
+def generate(project, job, complex_mode, price, tools, dry_run=False, model=None, cap_override=None):
     ffmpeg, ffprobe = tools
     use_model = model or MODEL
     book = load_manifest(project)
@@ -497,7 +497,8 @@ def generate(project, job, complex_mode, price, tools, dry_run=False, model=None
         print("完成 %s → %s  %d×%d %s%s  第 %d 次 · 一共试了 %d 次 · 约 %.2f 元 · 累计 %d/%d 张" % (
             image_id, final.relative_to(project).as_posix(), width, height, "透明" if transparent else "不透明",
             " · %d×%d 网格" % tuple(grid) if grid else "", attempts, attempts + before,
-            (attempts + before) * price, api_image_count(manifest), COMPLEX_CAP if complex_mode else DEFAULT_CAP))
+            (attempts + before) * price, api_image_count(manifest),
+            cap_override if cap_override is not None else (COMPLEX_CAP if complex_mode else DEFAULT_CAP)))
         print("  请看图确认：主体对不对、有没有多出来的字、和参照像不像。不满意就带着 --hint 重跑。")
         return 0
 
@@ -539,6 +540,7 @@ def main():
     ap.add_argument("--hint", help="这次追加的要求（上次哪里不满意）")
     ap.add_argument("--jobs", help="批量：一个 JSON 数组文件")
     ap.add_argument("--complex", action="store_true", help="这个游戏确实复杂：图片上限放宽到 50 张")
+    ap.add_argument("--cap", type=int, default=None, help="自定义图片张数上限（覆盖默认 30/50）")
     ap.add_argument("--force", action="store_true", help="次数用完了也要再试；报告里要写明")
     ap.add_argument("--price", type=float, default=0.2, help="估算用的单价（元/张），默认 0.2")
     ap.add_argument("--model", default=None, help="覆盖默认模型 ID（也可用环境变量 V2P_IMAGE_MODEL）")
@@ -558,7 +560,7 @@ def main():
 
     manifest = load_manifest(project).data
     try:
-        check_cap(manifest, [job["id"] for job in jobs], args.complex)
+        check_cap(manifest, [job["id"] for job in jobs], args.complex, args.cap)
     except Guard as e:
         print(str(e))
         return 3
@@ -567,7 +569,7 @@ def main():
     for job in jobs:
         job.setdefault("force", args.force)
         try:
-            failed += generate(project, job, args.complex, args.price, tools, args.dry_run, args.model)
+            failed += generate(project, job, args.complex, args.price, tools, args.dry_run, args.model, args.cap)
         except Guard as e:
             print(str(e))
             failed += 1
